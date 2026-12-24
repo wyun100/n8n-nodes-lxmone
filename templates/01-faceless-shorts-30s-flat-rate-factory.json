@@ -1,0 +1,734 @@
+{
+  "name": "01 - Zero-Loop 30s Faceless Shorts & Reels Factory (lxmone.xyz)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Zero-Loop 30s Faceless Shorts & Reels Factory (lxmone.xyz)\n\n### 60-Second Setup\n1. Install community node **`n8n-nodes-lxmone`** in n8n Settings -> Community Nodes.\n2. Create **1 single credential** (`lxmone.xyz API`) with your API key from https://lxmone.xyz/pricing\n   - The same credential powers LLM scripting (`/v1/chat/completions`), 30s video, TTS voiceover, and Suno BGM.\n3. Click **Execute Workflow** (or open the Form URL) and enter a topic.\n\n### Why This Upgrades Popular n8n AI Video Templates\n- **Zero Polling Loops:** Replaces fragile 6-8 node `HTTP Submit -> Wait -> Poll -> Switch` loops with built-in auto-polling.\n- **Auto PCM-to-WAV:** `gemini-3.8-flash-tts` raw 24kHz PCM is wrapped into a playable `.wav` binary automatically (zero FFmpeg needed for TTS).\n- **Billing Safety Guard:** `retryOnFail: false` + deterministic `Idempotency-Key` + `IF` branch prevents blind re-billing on `unverified` jobs.\n\n### Transparent USD Cost Per 30s Video (vs $3.00-$12.00 on per-second fal/kie pipelines)\n- **Economy 30s (`minimax-h3-30s`):** Video **$0.1323** + Voice **$0.0221** + BGM **$0.0773** + Script **~$0.0005** = **~$0.23 total**\n- **Cinema 30s (`wan3.0-fixed`):** Video **$1.2132** + Voice **$0.0221** + BGM **$0.0773** + Script **~$0.0005** = **~$1.31 total**\n\nDocs & Live Calculator:\n- MiniMax H3 30s: https://lxmone.xyz/models/minimax-h3-30s-api\n- Wan 3.0 Fixed: https://lxmone.xyz/models/wan3-0-fixed-api\n- Gemini 3.8 Flash TTS: https://lxmone.xyz/models/gemini-3-8-flash-tts-api\n- Suno v5.5 Music: https://lxmone.xyz/models/suno-v5-5-api\n- Cost Calculator: https://lxmone.xyz/tools/ai-video-api-cost-calculator",
+        "height": 400,
+        "width": 640,
+        "color": 5
+      },
+      "id": "t1-note-master",
+      "name": "Sticky Note - Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: Brief, Live USD Price Check & Script Planner\n- **Zero-Auth Price Check** fetches live USD rates before spending credits.\n- **LLM Planner (`gpt-6.2-sol`)** outputs strict JSON with 2-segment `---` formatting for `minimax-h3-30s` and continuous framing for `wan3.0-fixed`.\n- *Optional Batch Mode:* Replace the Form Trigger with a Google Sheets Trigger to run daily queued topics.",
+        "height": 190,
+        "width": 820,
+        "color": 6
+      },
+      "id": "t1-note-stage1",
+      "name": "Sticky Note - Stage 1 Brief & Script",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        300,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Parallel Flat-Rate Media Render (Zero Polling Loops)\n- All 3 tracks (30s Video + Voiceover + Suno BGM) run concurrently.\n- Every billable node has `retryOnFail: false` so timeouts NEVER double-charge.\n- Swap `minimax-h3-30s` ($0.1323) and `wan3.0-fixed` ($1.2132) right in the form.",
+        "height": 190,
+        "width": 560,
+        "color": 4
+      },
+      "id": "t1-note-stage2",
+      "name": "Sticky Note - Stage 2 Parallel Render",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1160,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: Billing Safety Guard & Ready-to-Publish Manifest\n- Routes `status === \"completed\"` to final manifest + copy-pasteable FFmpeg mux command + exact USD ledger.\n- Routes `unverified` / `failed` / `timeout` to **Safe Incident Log** with exact `task_id` & `GET /v1/videos/{id}` recovery URL — never auto-resubmits!\n- Compare vs fal/kie: https://lxmone.xyz/compare/fal-ai-alternative | https://lxmone.xyz/compare/kie-ai-alternative",
+        "height": 190,
+        "width": 840,
+        "color": 3
+      },
+      "id": "t1-note-stage3",
+      "name": "Sticky Note - Stage 3 Safety & Delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "30s Faceless Shorts & Reels Factory",
+        "formDescription": "Generate a 30-second flat-rate AI video, narration voiceover, and optional instrumental BGM with one lxmone.xyz API key.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic",
+              "placeholder": "e.g. How ancient Roman concrete healed itself underwater for 2,000 years",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Visual Style",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Cinematic Documentary"
+                  },
+                  {
+                    "option": "Cyberpunk Noir"
+                  },
+                  {
+                    "option": "Hyper-Real Nature"
+                  },
+                  {
+                    "option": "Historical Drama"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Video Engine",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "minimax-h3-30s"
+                  },
+                  {
+                    "option": "wan3.0-fixed"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Voice Engine",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "gemini-3.8-flash-tts"
+                  },
+                  {
+                    "option": "seed-tts-3.0"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Include BGM",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes - suno-v5.5 ($0.0773)"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Aspect Ratio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "9:16"
+                  },
+                  {
+                    "option": "16:9"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "t1-form-trigger",
+      "name": "Brief Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        60,
+        140
+      ],
+      "webhookId": "a1f4c010-1001-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "resource": "catalog",
+        "operation": "getPricing",
+        "purpose": "video",
+        "family": "",
+        "model": "={{ $json['Video Engine'] }}"
+      },
+      "id": "t1-catalog-pricing",
+      "name": "Fetch Live Video Pricing (Zero-Auth)",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        320,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lxmoneApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6.2-sol',\n  temperature: 0.7,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are an expert short-form vertical video director. Return ONLY valid JSON with keys: title, hook_caption, narration_script (75-85 words paced for 28 seconds), video_prompt_h3_30s, video_prompt_wan30, bgm_prompt, hashtags (array of 5 strings). For video_prompt_h3_30s, write EXACTLY 2 visual segments separated by a standalone line containing only --- (15s + 15s), describe positive clean raw camera footage only, and never write negative phrases like no text or no subtitles.'\n    },\n    {\n      role: 'user',\n      content: 'Topic: ' + $('Brief Form Trigger').item.json['Topic'] + '\\nVisual Style: ' + $('Brief Form Trigger').item.json['Visual Style'] + '\\nAspect Ratio: ' + $('Brief Form Trigger').item.json['Aspect Ratio']\n    }\n  ]\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "t1-llm-script",
+      "name": "Generate 30s Script & Prompts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        580,
+        140
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const form = $('Brief Form Trigger').item.json;\nconst pricing = $('Fetch Live Video Pricing (Zero-Auth)').item.json;\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet plan;\ntry {\n  plan = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse LLM JSON script: ' + err.message);\n}\n\nconst videoEngine = String(form['Video Engine'] || 'minimax-h3-30s').trim();\nconst voiceEngine = String(form['Voice Engine'] || 'gemini-3.8-flash-tts').trim();\nconst includeBgm = String(form['Include BGM'] || 'No').startsWith('Yes');\nconst aspectRatio = String(form['Aspect Ratio'] || '9:16').trim();\nconst activeVideoPrompt = videoEngine === 'minimax-h3-30s'\n  ? String(plan.video_prompt_h3_30s || plan.video_prompt_wan30 || '')\n  : String(plan.video_prompt_wan30 || plan.video_prompt_h3_30s || '');\n\nconst matchedPrice = Array.isArray(pricing.models)\n  ? pricing.models.find((m) => m.model === videoEngine) || pricing.models[0] || null\n  : null;\nconst videoUnitUsd = matchedPrice?.per_request_usd ?? matchedPrice?.from_usd ?? (videoEngine === 'minimax-h3-30s' ? 0.1323 : 1.2132);\n\nreturn {\n  json: {\n    topic: form['Topic'],\n    visual_style: form['Visual Style'],\n    video_engine: videoEngine,\n    voice_engine: voiceEngine,\n    voice_id: voiceEngine === 'gemini-3.8-flash-tts' ? 'Kore' : '',\n    include_bgm: includeBgm,\n    aspect_ratio: aspectRatio,\n    idempotency_key: 'shorts-' + $execution.id,\n    title: plan.title || form['Topic'],\n    hook_caption: plan.hook_caption || '',\n    narration_script: plan.narration_script || '',\n    active_video_prompt: activeVideoPrompt,\n    bgm_prompt: plan.bgm_prompt || ('30-second instrumental ' + form['Visual Style'] + ' background soundtrack'),\n    hashtags: Array.isArray(plan.hashtags) ? plan.hashtags : ['#shorts'],\n    live_video_price_usd: Number(videoUnitUsd),\n    live_video_price_summary: matchedPrice?.summary || ('$' + videoUnitUsd + ' flat'),\n  }\n};"
+      },
+      "id": "t1-parse-plan",
+      "name": "Parse Script & Select Engine Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "model": "={{ $json.video_engine }}",
+        "prompt": "={{ $json.active_video_prompt }}",
+        "aspectRatio": "={{ $json.aspect_ratio }}",
+        "resolution": "720p",
+        "duration": 30,
+        "referenceImages": "",
+        "lastFrameImage": "",
+        "referenceVideos": "",
+        "referenceAudios": "",
+        "idempotencyKey": "={{ $json.idempotency_key }}",
+        "waitForCompletion": true,
+        "pollIntervalSeconds": 10,
+        "maxWaitSeconds": 600,
+        "downloadBinary": true,
+        "binaryPropertyName": "video"
+      },
+      "id": "t1-render-video",
+      "name": "Render 30s Video (Auto-Poll)",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        -100
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "generateSpeech",
+        "model": "={{ $json.voice_engine }}",
+        "text": "={{ $json.narration_script }}",
+        "voiceId": "={{ $json.voice_id }}",
+        "waitForCompletion": true,
+        "pollIntervalSeconds": 5,
+        "maxWaitSeconds": 300,
+        "downloadBinary": true,
+        "binaryPropertyName": "voiceover"
+      },
+      "id": "t1-render-voice",
+      "name": "Synthesize Voiceover",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        140
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t1-cond-bgm",
+              "leftValue": "={{ $json.include_bgm }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t1-if-bgm",
+      "name": "Check BGM Enabled",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "generateMusic",
+        "model": "suno-v5.5",
+        "prompt": "={{ $json.bgm_prompt }}",
+        "instrumental": true,
+        "tags": "={{ $json.visual_style + ', cinematic instrumental, background underscore' }}",
+        "title": "={{ $json.title }}"
+      },
+      "id": "t1-render-bgm",
+      "name": "Generate Instrumental BGM",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        320
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t1-skip-bgm-status",
+              "name": "status",
+              "value": "skipped",
+              "type": "string"
+            },
+            {
+              "id": "t1-skip-bgm-model",
+              "name": "model",
+              "value": "none",
+              "type": "string"
+            },
+            {
+              "id": "t1-skip-bgm-content",
+              "name": "content",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t1-skip-bgm",
+      "name": "Skip BGM (Disabled)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1400,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "t1-merge-assets",
+      "name": "Merge Video + Voice + BGM",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1680,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const plan = $('Parse Script & Select Engine Payload').first().json;\nconst allItems = $input.all();\n\nlet videoItem = null;\nlet voiceItem = null;\nlet bgmItem = null;\nconst combinedBinary = {};\n\nfor (const item of allItems) {\n  const j = item.json || {};\n  if (item.binary?.video) combinedBinary.video = item.binary.video;\n  if (item.binary?.voiceover) combinedBinary.voiceover = item.binary.voiceover;\n  if (j.model === plan.video_engine || j.video_url !== undefined || j.download_endpoint !== undefined) {\n    videoItem = j;\n  } else if (j.model === plan.voice_engine || j.output_mime_type === 'audio/wav' || j.audio_url !== undefined) {\n    voiceItem = j;\n  } else {\n    bgmItem = j;\n  }\n}\n\nreturn [{\n  json: {\n    ...plan,\n    video_status: videoItem?.status || 'unknown',\n    video_task_id: videoItem?.task_id || '',\n    video_url: videoItem?.video_url || '',\n    video_download_endpoint: videoItem?.download_endpoint || '',\n    video_polls: videoItem?.polls ?? 0,\n    video_safe_to_retry: Boolean(videoItem?.safe_to_retry),\n    video_needs_manual_review: Boolean(videoItem?.needs_manual_review),\n    video_note: videoItem?.note || '',\n    voice_status: voiceItem?.status || 'unknown',\n    voice_output_mime: voiceItem?.output_mime_type || (plan.voice_engine === 'gemini-3.8-flash-tts' ? 'audio/wav' : 'audio/mpeg'),\n    voice_audio_url: voiceItem?.audio_url || '',\n    bgm_status: bgmItem?.status || 'skipped',\n    bgm_content: bgmItem?.content || '',\n  },\n  binary: combinedBinary,\n}];"
+      },
+      "id": "t1-combine-outputs",
+      "name": "Combine Parallel Assets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t1-cond-video-ok",
+              "leftValue": "={{ $json.video_status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t1-safety-guard",
+      "name": "Video Billing Safety Guard",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const j = $json;\nconst videoUsd = Number(j.live_video_price_usd || (j.video_engine === 'minimax-h3-30s' ? 0.1323 : 1.2132));\nconst voiceUsd = j.voice_engine === 'gemini-3.8-flash-tts' ? 0.0221 : Number((Math.ceil((j.narration_script || '').length / 1000) * 0.0662).toFixed(4));\nconst bgmUsd = j.include_bgm && j.bgm_status === 'completed' ? 0.0773 : 0;\nconst scriptUsd = 0.0005;\nconst totalUsd = Number((videoUsd + voiceUsd + bgmUsd + scriptUsd).toFixed(4));\nconst voiceExt = j.voice_output_mime === 'audio/wav' ? 'wav' : 'mp3';\n\nconst ffmpegCmd = j.include_bgm && j.bgm_status === 'completed'\n  ? `ffmpeg -i video.mp4 -i voiceover.${voiceExt} -i bgm.mp3 -filter_complex \"[1:a]volume=1.0[vo];[2:a]volume=0.22[bg];[vo][bg]amix=inputs=2:duration=shortest[aout]\" -map 0:v -map \"[aout]\" -c:v copy -c:a aac -shortest final_short.mp4`\n  : `ffmpeg -i video.mp4 -i voiceover.${voiceExt} -map 0:v -map 1:a -c:v copy -c:a aac -shortest final_short.mp4`;\n\nreturn {\n  json: {\n    audit_state: 'VERIFIED_OK',\n    title: j.title,\n    hook_caption: j.hook_caption,\n    hashtags: j.hashtags,\n    aspect_ratio: j.aspect_ratio,\n    assets: {\n      video_task_id: j.video_task_id,\n      video_url: j.video_url,\n      video_download_endpoint: j.video_download_endpoint,\n      voice_output_mime: j.voice_output_mime,\n      voice_audio_url: j.voice_audio_url,\n      bgm_status: j.bgm_status,\n      bgm_content: j.bgm_content,\n    },\n    cost_ledger_usd: {\n      currency: 'USD',\n      script_gpt_6_2_sol: scriptUsd,\n      video_model: j.video_engine,\n      video_usd: videoUsd,\n      voice_model: j.voice_engine,\n      voice_usd: voiceUsd,\n      bgm_usd: bgmUsd,\n      total_estimated_usd: totalUsd,\n      calculator_url: 'https://lxmone.xyz/tools/ai-video-api-cost-calculator',\n    },\n    ffmpeg_mux_command: ffmpegCmd,\n  },\n  binary: $binary,\n};"
+      },
+      "id": "t1-manifest",
+      "name": "Build Publish Manifest & USD Ledger",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2440,
+        20
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "t1-deliver-stub",
+      "name": "Deliver Shorts Package (Swap Drive/Telegram/Slack)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2720,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t1-inc-state",
+              "name": "audit_state",
+              "value": "={{ $json.video_status === 'failed' ? 'FAILED_REFUNDED' : 'MANUAL_VERIFY_REQUIRED' }}",
+              "type": "string"
+            },
+            {
+              "id": "t1-inc-task",
+              "name": "task_id",
+              "value": "={{ $json.video_task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "t1-inc-idem",
+              "name": "idempotency_key",
+              "value": "={{ $json.idempotency_key }}",
+              "type": "string"
+            },
+            {
+              "id": "t1-inc-status",
+              "name": "video_status",
+              "value": "={{ $json.video_status }}",
+              "type": "string"
+            },
+            {
+              "id": "t1-inc-safe",
+              "name": "safe_to_retry",
+              "value": "={{ $json.video_safe_to_retry }}",
+              "type": "boolean"
+            },
+            {
+              "id": "t1-inc-recovery",
+              "name": "recovery_get_url",
+              "value": "={{ 'https://lxmone.xyz/v1/videos/' + $json.video_task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "t1-inc-warning",
+              "name": "action_required",
+              "value": "Do NOT blindly re-submit a billable video job. Use Video: Get Task with this task_id or inspect GET /v1/videos/{task_id} first.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t1-incident-log",
+      "name": "Safe Incident Log (Never Auto-Retry)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2440,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Brief Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Video Pricing (Zero-Auth)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Video Pricing (Zero-Auth)": {
+      "main": [
+        [
+          {
+            "node": "Generate 30s Script & Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate 30s Script & Prompts": {
+      "main": [
+        [
+          {
+            "node": "Parse Script & Select Engine Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Script & Select Engine Payload": {
+      "main": [
+        [
+          {
+            "node": "Render 30s Video (Auto-Poll)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Synthesize Voiceover",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check BGM Enabled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render 30s Video (Auto-Poll)": {
+      "main": [
+        [
+          {
+            "node": "Merge Video + Voice + BGM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthesize Voiceover": {
+      "main": [
+        [
+          {
+            "node": "Merge Video + Voice + BGM",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Check BGM Enabled": {
+      "main": [
+        [
+          {
+            "node": "Generate Instrumental BGM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip BGM (Disabled)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Instrumental BGM": {
+      "main": [
+        [
+          {
+            "node": "Merge Video + Voice + BGM",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Skip BGM (Disabled)": {
+      "main": [
+        [
+          {
+            "node": "Merge Video + Voice + BGM",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Video + Voice + BGM": {
+      "main": [
+        [
+          {
+            "node": "Combine Parallel Assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Parallel Assets": {
+      "main": [
+        [
+          {
+            "node": "Video Billing Safety Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Billing Safety Guard": {
+      "main": [
+        [
+          {
+            "node": "Build Publish Manifest & USD Ledger",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Safe Incident Log (Never Auto-Retry)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Publish Manifest & USD Ledger": {
+      "main": [
+        [
+          {
+            "node": "Deliver Shorts Package (Swap Drive/Telegram/Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "11111111-1111-4111-8111-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "lxmone-template-01"
+  },
+  "tags": [
+    {
+      "name": "lxmone.xyz"
+    },
+    {
+      "name": "ai-video"
+    },
+    {
+      "name": "faceless-shorts"
+    }
+  ]
+}

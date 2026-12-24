@@ -1,0 +1,822 @@
+{
+  "name": "03 - Multi-Shot AI Short Drama & Storyboard Pipeline with Character Anchor (lxmone.xyz)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Multi-Shot AI Short Drama / Storyboard Pipeline (Character Anchor + Safety Guard)\n\n### 60-Second Setup\n1. Install community node **`n8n-nodes-lxmone`** in n8n Settings -> Community Nodes.\n2. Connect **1 `lxmone.xyz API` credential** (powers `claude-sonnet-5-kiro` storyboard script, `seedream-5.5` character sheet + shot keyframes, and multi-shot video rendering).\n3. Submit your episode premise, character bible, and shot count (2-8 shots).\n\n### Why This Upgrades Multi-Shot AI Filmmaking Workflows\n- **Cross-Shot Character Anchor:** Generates a 3-view character turnaround sheet via `seedream-5.5` ($0.0264), fuses it into every shot keyframe, and passes BOTH `[character_anchor_url, shot_keyframe_url]` into every video shot.\n- **3-Way Billing Safety Guard (`Switch`):** Explicitly separates `completed` shots from `unverified`/`timeout` shots (manual check via `GET /v1/videos/{task_id}`, ZERO blind resubmission!) and `failed` refunded shots.\n- **Zero Polling Loops:** Built-in auto-polling + deterministic `Idempotency-Key` (`ep-{executionId}-shot-{n}`).\n\n### Transparent USD Cost (4-Shot Episode, 5s/shot = 20s + 5 Seedream 5.5 Anchors)\n- **`minimax-h3-8s` (8s flat, native audio):** ~$0.40 total\n- **`happywan` (720p, up to 50 refs):** ~$1.24 total\n- **`pixverse-v7` (720p, native audio):** ~$1.68 total\n- **`seedance2.5h` (720p, up to 4K, 30 refs):** ~$2.12 total\n\nVerified Live Model Pages:\n- Seedance 2.5h: https://lxmone.xyz/models/seedance2-5h-api\n- PixVerse v7: https://lxmone.xyz/models/pixverse-v7-api\n- HappyWan: https://lxmone.xyz/models/happywan-api\n- MiniMax H3 8s: https://lxmone.xyz/models/minimax-h3-8s-api\n- Seedream 5.5: https://lxmone.xyz/models/seedream-5-5-api\n- Live Cost Calculator: https://lxmone.xyz/tools/ai-video-api-cost-calculator",
+        "height": 430,
+        "width": 680,
+        "color": 5
+      },
+      "id": "t3-note-master",
+      "name": "Sticky Note - Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: Character Anchor Sheet & Structured Storyboard\n- `Fetch Live Episode Pricing` queries live USD rates without auth.\n- `Generate Character Turnaround Anchor` creates an immutable front / 3/4 / profile reference sheet via `seedream-5.5` ($0.0264).\n- `claude-sonnet-5-kiro` drafts a numbered shot list referencing `@image1` character identity.",
+        "height": 190,
+        "width": 1060,
+        "color": 6
+      },
+      "id": "t3-note-stage1",
+      "name": "Sticky Note - Stage 1 Character Sheet & Storyboard",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        300,
+        -270
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Shot-by-Shot Continuity & 3-Way Billing Safety Guard\n- Each shot locks character wardrobe/face via `seedream-5.5` (`image.edit`) before animating via `video.generate` (`retryOnFail: false`).\n- **Output 0 (`completed`)** -> Verified Episode Cut | **Output 1 (`unverified` / `timeout`)** -> Manual Recovery Queue (NEVER auto-retried!) | **Output 2 (`failed`)** -> Refunded Failure Log.",
+        "height": 200,
+        "width": 1540,
+        "color": 4
+      },
+      "id": "t3-note-stage2",
+      "name": "Sticky Note - Stage 2 Shot-by-Shot Continuity Loop",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: Final Episode Manifest & FFmpeg Concat Edit List\n- Sorts all shots by `shot_number`, separates completed vs manual-review vs failed shots, and prints exact live USD spend.\n- Compare pricing: https://lxmone.xyz/pricing | https://lxmone.xyz/compare/kie-ai-alternative",
+        "height": 160,
+        "width": 820,
+        "color": 3
+      },
+      "id": "t3-note-stage3",
+      "name": "Sticky Note - Stage 3 Episode Manifest & Concat",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Multi-Shot AI Short Drama / Storyboard Pipeline",
+        "formDescription": "Generate a character turnaround sheet and a multi-shot continuity episode with 3-way billing safety guards.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Episode Title",
+              "placeholder": "e.g. Rain Over Neo-Kyoto — Episode 1",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Story Premise",
+              "fieldType": "textarea",
+              "placeholder": "e.g. A courier discovers the sealed jade vial in her coat is glowing right as rooftop drones lock onto her alley.",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Character Bible",
+              "fieldType": "textarea",
+              "placeholder": "e.g. 26-year-old East Asian woman, sharp bob haircut, weathered charcoal trench coat with brass collar clasp, neon rain reflections",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Shot Count",
+              "fieldType": "number",
+              "placeholder": "4",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Aspect Ratio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "16:9"
+                  },
+                  {
+                    "option": "9:16"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Video Model",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "seedance2.5h"
+                  },
+                  {
+                    "option": "pixverse-v7"
+                  },
+                  {
+                    "option": "happywan"
+                  },
+                  {
+                    "option": "minimax-h3-8s"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Resolution",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "720p"
+                  },
+                  {
+                    "option": "1080p"
+                  },
+                  {
+                    "option": "480p"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Shot Duration Seconds",
+              "fieldType": "number",
+              "placeholder": "5",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "t3-form-trigger",
+      "name": "Episode Storyboard Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        60,
+        140
+      ],
+      "webhookId": "a1f4c010-3003-4000-8000-000000000003"
+    },
+    {
+      "parameters": {
+        "resource": "catalog",
+        "operation": "getPricing",
+        "purpose": "video",
+        "family": "",
+        "model": "={{ $json['Video Model'] }}"
+      },
+      "id": "t3-catalog-pricing",
+      "name": "Fetch Live Episode Pricing (Zero-Auth)",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        320,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "model": "seedream-5.5",
+        "prompt": "={{ 'Character design turnaround reference sheet on a clean neutral studio backdrop, three consistent full-and-medium views (front view, three-quarter view, side profile) of the exact same character: ' + $('Episode Storyboard Form').item.json['Character Bible'] + ', consistent face, hair, wardrobe, and cinematic film lighting, ultra-detailed photorealistic film still' }}",
+        "size": "16:9",
+        "downloadBinary": false
+      },
+      "id": "t3-char-anchor",
+      "name": "Generate Character Turnaround Anchor",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        580,
+        140
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lxmoneApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'claude-sonnet-5-kiro',\n  temperature: 0.7,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are an episodic film storyboard director. Return ONLY valid JSON with key \"shots\" containing an array of exact length Shot Count. Each shot object must have: shot_number (int starting at 1), camera_angle, camera_motion, keyframe_prompt (photorealistic still locking character identity from reference sheet), visual_prompt (cinematic motion prompt anchored to @image1 character sheet and @image2 shot keyframe), dialogue (short line or empty string), soundscape.'\n    },\n    {\n      role: 'user',\n      content: 'Episode Title: ' + $('Episode Storyboard Form').item.json['Episode Title'] + '\\nStory Premise: ' + $('Episode Storyboard Form').item.json['Story Premise'] + '\\nCharacter Bible: ' + $('Episode Storyboard Form').item.json['Character Bible'] + '\\nShot Count: ' + $('Episode Storyboard Form').item.json['Shot Count'] + '\\nAspect Ratio: ' + $('Episode Storyboard Form').item.json['Aspect Ratio']\n    }\n  ]\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "t3-llm-storyboard",
+      "name": "Draft Multi-Shot Storyboard JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        840,
+        140
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const form = $('Episode Storyboard Form').item.json;\nconst pricing = $('Fetch Live Episode Pricing (Zero-Auth)').item.json;\nconst charAnchorUrl = String($('Generate Character Turnaround Anchor').item.json.image_url || '').trim();\nif (!charAnchorUrl) throw new Error('Character anchor image_url missing');\n\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nconst parsed = JSON.parse(cleaned);\nconst desiredCount = Math.min(8, Math.max(2, Number(form['Shot Count']) || 4));\nconst rawShots = Array.isArray(parsed.shots) ? parsed.shots.slice(0, desiredCount) : [];\nif (rawShots.length === 0) throw new Error('LLM returned empty shots array');\n\nconst videoModel = String(form['Video Model'] || 'seedance2.5h').trim();\nconst aspectRatio = String(form['Aspect Ratio'] || '16:9').trim();\nconst resolution = String(form['Resolution'] || '720p').trim();\nconst requestedSeconds = Math.min(15, Math.max(4, Number(form['Shot Duration Seconds']) || 5));\nconst durationSeconds = videoModel === 'minimax-h3-8s' ? Math.min(8, requestedSeconds) : requestedSeconds;\n\nconst matchedPrice = Array.isArray(pricing.models)\n  ? pricing.models.find((m) => m.model === videoModel) || pricing.models[0] || null\n  : null;\nlet perShotVideoUsd = 0.4965;\nif (videoModel === 'minimax-h3-8s') {\n  perShotVideoUsd = Number(matchedPrice?.per_request_usd ?? 0.0662);\n} else {\n  const tier = Array.isArray(matchedPrice?.video_tiers_usd)\n    ? matchedPrice.video_tiers_usd.find((t) => String(t.resolution || '').toLowerCase() === resolution.toLowerCase())\n    : null;\n  const perSec = Number(tier?.price_per_second_usd ?? matchedPrice?.from_usd ?? 0.0993);\n  perShotVideoUsd = Number((perSec * durationSeconds).toFixed(4));\n}\n\nconst shots = rawShots.map((s, idx) => ({\n  shot_number: Number(s.shot_number || (idx + 1)),\n  camera_angle: s.camera_angle || 'Medium shot',\n  camera_motion: s.camera_motion || 'Slow dolly in',\n  keyframe_prompt: s.keyframe_prompt || s.visual_prompt || '',\n  visual_prompt: s.visual_prompt || '',\n  dialogue: s.dialogue || '',\n  soundscape: s.soundscape || '',\n  episode_title: form['Episode Title'],\n  character_anchor_url: charAnchorUrl,\n  video_model: videoModel,\n  aspect_ratio: aspectRatio,\n  resolution,\n  duration_seconds: durationSeconds,\n  estimated_keyframe_usd: 0.0264,\n  estimated_video_usd: perShotVideoUsd,\n  idempotency_key: 'ep-' + $execution.id + '-shot-' + Number(s.shot_number || (idx + 1)),\n}));\n\nreturn { json: { shots } };"
+      },
+      "id": "t3-prep-shots",
+      "name": "Prepare Storyboard Shot List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "shots",
+        "options": {}
+      },
+      "id": "t3-split-shots",
+      "name": "Split Out Shots",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "t3-shot-loop",
+      "name": "Sequential Shot Director Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1580,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "edit",
+        "model": "seedream-5.5",
+        "prompt": "={{ $json.keyframe_prompt + ' | Maintain exact facial identity, hair, and wardrobe from the reference character turnaround sheet.' }}",
+        "size": "={{ $json.aspect_ratio }}",
+        "sourceImages": "={{ $json.character_anchor_url }}",
+        "inputBinaryProperties": "",
+        "downloadBinary": false
+      },
+      "id": "t3-shot-keyframe",
+      "name": "Render Shot Keyframe (Seedream 5.5 Anchor)",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        20
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const shot = $('Sequential Shot Director Loop').item.json;\nconst keyframeUrl = String($json.image_url || '').trim();\nconst refs = [shot.character_anchor_url];\nif (keyframeUrl) refs.push(keyframeUrl);\nreturn {\n  json: {\n    ...shot,\n    shot_keyframe_url: keyframeUrl,\n    reference_images_csv: refs.join(','),\n  }\n};"
+      },
+      "id": "t3-combine-anchors",
+      "name": "Combine Character & Keyframe Anchors",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "model": "={{ $json.video_model }}",
+        "prompt": "={{ $json.visual_prompt + ($json.soundscape ? ' Audio atmosphere: ' + $json.soundscape : '') }}",
+        "aspectRatio": "={{ $json.aspect_ratio }}",
+        "resolution": "={{ $json.resolution }}",
+        "duration": "={{ $json.duration_seconds }}",
+        "referenceImages": "={{ $json.reference_images_csv }}",
+        "lastFrameImage": "",
+        "referenceVideos": "",
+        "referenceAudios": "",
+        "idempotencyKey": "={{ $json.idempotency_key }}",
+        "waitForCompletion": true,
+        "pollIntervalSeconds": 10,
+        "maxWaitSeconds": 600,
+        "downloadBinary": true,
+        "binaryPropertyName": "shot_video"
+      },
+      "id": "t3-render-shot",
+      "name": "Render Storyboard Shot Video",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        2360,
+        20
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "t3-rule-completed",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "completed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "t3-rule-unverified",
+                    "leftValue": "={{ $json.status === 'unverified' || $json.status === 'timeout' }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unverified"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "t3-switch-guard",
+      "name": "3-Way Billing Safety Guard",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2620,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t3-ok-state",
+              "name": "audit_state",
+              "value": "VERIFIED_OK",
+              "type": "string"
+            },
+            {
+              "id": "t3-ok-num",
+              "name": "shot_number",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.shot_number }}",
+              "type": "number"
+            },
+            {
+              "id": "t3-ok-angle",
+              "name": "camera_angle",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.camera_angle }}",
+              "type": "string"
+            },
+            {
+              "id": "t3-ok-motion",
+              "name": "camera_motion",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.camera_motion }}",
+              "type": "string"
+            },
+            {
+              "id": "t3-ok-dialogue",
+              "name": "dialogue",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.dialogue }}",
+              "type": "string"
+            },
+            {
+              "id": "t3-ok-kf",
+              "name": "shot_keyframe_url",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.shot_keyframe_url }}",
+              "type": "string"
+            },
+            {
+              "id": "t3-ok-kf-usd",
+              "name": "estimated_keyframe_usd",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.estimated_keyframe_usd }}",
+              "type": "number"
+            },
+            {
+              "id": "t3-ok-vid-usd",
+              "name": "estimated_video_usd",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.estimated_video_usd }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "t3-record-ok",
+      "name": "Record Completed Shot",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2900,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t3-unv-state",
+              "name": "audit_state",
+              "value": "MANUAL_VERIFY_REQUIRED",
+              "type": "string"
+            },
+            {
+              "id": "t3-unv-num",
+              "name": "shot_number",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.shot_number }}",
+              "type": "number"
+            },
+            {
+              "id": "t3-unv-idem",
+              "name": "idempotency_key",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.idempotency_key }}",
+              "type": "string"
+            },
+            {
+              "id": "t3-unv-safe",
+              "name": "safe_to_retry",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "t3-unv-rec",
+              "name": "recovery_call",
+              "value": "={{ 'GET https://lxmone.xyz/v1/videos/' + ($json.task_id || '') }}",
+              "type": "string"
+            },
+            {
+              "id": "t3-unv-warn",
+              "name": "warning",
+              "value": "Do NOT auto-resubmit. Check task status via Video: Get Task or contact lxmone.xyz support to prevent double-billing.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "t3-record-unverified",
+      "name": "Halt Retry & Log Unverified Shot",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2900,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t3-fail-state",
+              "name": "audit_state",
+              "value": "FAILED_REFUNDED",
+              "type": "string"
+            },
+            {
+              "id": "t3-fail-num",
+              "name": "shot_number",
+              "value": "={{ $('Combine Character & Keyframe Anchors').item.json.shot_number }}",
+              "type": "number"
+            },
+            {
+              "id": "t3-fail-retry",
+              "name": "safe_to_retry_after_prompt_fix",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "t3-record-failed",
+      "name": "Log Refunded Shot Failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2900,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const form = $('Episode Storyboard Form').first().json;\nconst charAnchorUrl = $('Generate Character Turnaround Anchor').first().json.image_url || '';\nconst allShots = $input.all().map((item) => item.json).sort((a, b) => (a.shot_number || 0) - (b.shot_number || 0));\n\nconst completed = allShots.filter((s) => s.audit_state === 'VERIFIED_OK');\nconst unverified = allShots.filter((s) => s.audit_state === 'MANUAL_VERIFY_REQUIRED');\nconst failed = allShots.filter((s) => s.audit_state === 'FAILED_REFUNDED');\n\nconst anchorSheetUsd = 0.0264;\nconst keyframesUsd = allShots.reduce((sum, s) => sum + Number(s.estimated_keyframe_usd || 0.0264), 0);\nconst videosUsd = completed.reduce((sum, s) => sum + Number(s.estimated_video_usd || 0), 0);\nconst scriptUsd = 0.0015;\nconst totalUsd = Number((anchorSheetUsd + keyframesUsd + videosUsd + scriptUsd).toFixed(4));\n\nconst concatList = completed.map((s) => `file 'shot_${String(s.shot_number).padStart(2, '0')}.mp4'`).join('\\n');\n\nreturn [{\n  json: {\n    episode_title: form['Episode Title'],\n    video_model: form['Video Model'],\n    aspect_ratio: form['Aspect Ratio'],\n    resolution: form['Resolution'],\n    character_anchor_url: charAnchorUrl,\n    audit_summary: {\n      total_shots: allShots.length,\n      completed_count: completed.length,\n      unverified_manual_review_count: unverified.length,\n      failed_refunded_count: failed.length,\n      ready_for_concat: unverified.length === 0 && failed.length === 0 && completed.length > 0,\n    },\n    completed_shots: completed.map((s) => ({\n      shot_number: s.shot_number,\n      task_id: s.task_id,\n      video_url: s.video_url,\n      shot_keyframe_url: s.shot_keyframe_url,\n      camera_angle: s.camera_angle,\n      camera_motion: s.camera_motion,\n      dialogue: s.dialogue,\n    })),\n    unverified_shots: unverified,\n    failed_shots: failed,\n    ffmpeg_concat_manifest: concatList,\n    ffmpeg_concat_command: 'ffmpeg -f concat -safe 0 -i concat.txt -c copy episode_master.mp4',\n    cost_ledger_usd: {\n      currency: 'USD',\n      script_claude_sonnet_5_kiro: scriptUsd,\n      character_anchor_sheet_usd: anchorSheetUsd,\n      shot_keyframes_usd: Number(keyframesUsd.toFixed(4)),\n      completed_videos_usd: Number(videosUsd.toFixed(4)),\n      total_estimated_usd: totalUsd,\n      calculator_url: 'https://lxmone.xyz/tools/ai-video-api-cost-calculator',\n    },\n  }\n}];"
+      },
+      "id": "t3-assemble-manifest",
+      "name": "Assemble Final Episode Manifest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "t3-deliver-stub",
+      "name": "Deliver Episode Manifest (Swap Drive/Notion/Telegram)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2120,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Episode Storyboard Form": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Episode Pricing (Zero-Auth)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Episode Pricing (Zero-Auth)": {
+      "main": [
+        [
+          {
+            "node": "Generate Character Turnaround Anchor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Character Turnaround Anchor": {
+      "main": [
+        [
+          {
+            "node": "Draft Multi-Shot Storyboard JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Multi-Shot Storyboard JSON": {
+      "main": [
+        [
+          {
+            "node": "Prepare Storyboard Shot List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Storyboard Shot List": {
+      "main": [
+        [
+          {
+            "node": "Split Out Shots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Shots": {
+      "main": [
+        [
+          {
+            "node": "Sequential Shot Director Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sequential Shot Director Loop": {
+      "main": [
+        [
+          {
+            "node": "Assemble Final Episode Manifest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Render Shot Keyframe (Seedream 5.5 Anchor)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Shot Keyframe (Seedream 5.5 Anchor)": {
+      "main": [
+        [
+          {
+            "node": "Combine Character & Keyframe Anchors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Character & Keyframe Anchors": {
+      "main": [
+        [
+          {
+            "node": "Render Storyboard Shot Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Storyboard Shot Video": {
+      "main": [
+        [
+          {
+            "node": "3-Way Billing Safety Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3-Way Billing Safety Guard": {
+      "main": [
+        [
+          {
+            "node": "Record Completed Shot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Halt Retry & Log Unverified Shot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Refunded Shot Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Completed Shot": {
+      "main": [
+        [
+          {
+            "node": "Sequential Shot Director Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Halt Retry & Log Unverified Shot": {
+      "main": [
+        [
+          {
+            "node": "Sequential Shot Director Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Refunded Shot Failure": {
+      "main": [
+        [
+          {
+            "node": "Sequential Shot Director Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble Final Episode Manifest": {
+      "main": [
+        [
+          {
+            "node": "Deliver Episode Manifest (Swap Drive/Notion/Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "33333333-3333-4333-8333-000000000003",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "lxmone-template-03"
+  },
+  "tags": [
+    {
+      "name": "lxmone.xyz"
+    },
+    {
+      "name": "short-drama"
+    },
+    {
+      "name": "storyboard-consistency"
+    }
+  ]
+}
