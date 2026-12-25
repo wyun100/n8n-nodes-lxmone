@@ -86,12 +86,20 @@ test('node description enables usableAsTool and contains zero offline/retired mo
 	assert.equal(node.description.displayName, 'lxmone.xyz');
 	assert.equal(node.description.usableAsTool, true);
 	assert.equal(node.description.version, 1);
+	assert.deepEqual(node.description.icon, {
+		light: 'file:lxmone.svg',
+		dark: 'file:lxmone.dark.svg',
+	});
 
 	const creds = new LxmoneApi();
 	assert.equal(creds.name, 'lxmoneApi');
 	assert.equal(creds.displayName, 'lxmone.xyz API');
 	assert.equal(creds.documentationUrl, 'https://lxmone.xyz/docs/');
-	assert.equal(creds.test.request.url, '/api/v1/docs/model-catalog?lang=en');
+	assert.deepEqual(creds.icon, {
+		light: 'file:../nodes/Lxmone/lxmone.svg',
+		dark: 'file:../nodes/Lxmone/lxmone.dark.svg',
+	});
+	assert.equal(creds.test.request.url, '/v1/models');
 
 	const bannedExactIds = new Set([
 		'happywan-fixed',

@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,8 +20,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          registry-url: 'https://registry.npmjs.org'
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -29,7 +29,8 @@ jobs:
       - name: Build and verify
         run: npm run build && npx tsc --noEmit && npm test
 
-      - name: Publish package with provenance
+      - name: Run official n8n community package scan
+        run: npx --yes @n8n/scan-community-package .
+
+      - name: Publish package with OIDC provenance
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

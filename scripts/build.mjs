@@ -18,14 +18,20 @@ execFileSync(process.execPath, [tscScript, '-p', path.join(rootDir, 'tsconfig.js
 });
 
 const svgSrc = path.join(rootDir, 'nodes', 'Lxmone', 'lxmone.svg');
+const svgDarkSrc = path.join(rootDir, 'nodes', 'Lxmone', 'lxmone.dark.svg');
 const svgDestDir = path.join(distDir, 'nodes', 'Lxmone');
 const svgDest = path.join(svgDestDir, 'lxmone.svg');
+const svgDarkDest = path.join(svgDestDir, 'lxmone.dark.svg');
 
 if (!existsSync(svgSrc)) {
   throw new Error(`Missing node icon at ${svgSrc}`);
 }
+if (!existsSync(svgDarkSrc)) {
+  throw new Error(`Missing dark node icon at ${svgDarkSrc}`);
+}
 mkdirSync(svgDestDir, { recursive: true });
 copyFileSync(svgSrc, svgDest);
+copyFileSync(svgDarkSrc, svgDarkDest);
 
 const requiredOutputs = [
   path.join(distDir, 'index.js'),
@@ -33,6 +39,7 @@ const requiredOutputs = [
   path.join(distDir, 'nodes', 'Lxmone', 'Lxmone.node.js'),
   path.join(distDir, 'nodes', 'Lxmone', 'lxmoneHelpers.js'),
   svgDest,
+  svgDarkDest,
 ];
 
 for (const file of requiredOutputs) {
@@ -41,4 +48,4 @@ for (const file of requiredOutputs) {
   }
 }
 
-console.log('Build succeeded: compiled TypeScript and copied lxmone.svg to dist/');
+console.log('Build succeeded: compiled TypeScript and copied light/dark lxmone SVG icons to dist/');

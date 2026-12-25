@@ -107,7 +107,10 @@ export class Lxmone implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'lxmone.xyz',
 		name: 'lxmone',
-		icon: 'file:lxmone.svg',
+		icon: {
+			light: 'file:lxmone.svg',
+			dark: 'file:lxmone.dark.svg',
+		},
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
@@ -189,7 +192,7 @@ export class Lxmone implements INodeType {
 					},
 				},
 				description:
-					'Choose a live video model from lxmone.xyz (or supply an expression like {{ $json.model }})',
+					'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 			},
 			{
 				displayName: 'Prompt',
@@ -212,12 +215,12 @@ export class Lxmone implements INodeType {
 				name: 'aspectRatio',
 				type: 'options',
 				options: [
-					{ name: '16:9 (Landscape)', value: '16:9' },
-					{ name: '9:16 (Vertical Shorts / TikTok)', value: '9:16' },
 					{ name: '1:1 (Square)', value: '1:1' },
-					{ name: '4:3', value: '4:3' },
-					{ name: '3:4', value: '3:4' },
+					{ name: '16:9 (Landscape)', value: '16:9' },
 					{ name: '21:9 (Cinematic)', value: '21:9' },
+					{ name: '3:4', value: '3:4' },
+					{ name: '4:3', value: '4:3' },
+					{ name: '9:16 (Vertical Shorts / TikTok)', value: '9:16' },
 				],
 				default: '16:9',
 				displayOptions: {
@@ -232,11 +235,11 @@ export class Lxmone implements INodeType {
 				name: 'resolution',
 				type: 'options',
 				options: [
-					{ name: '480p', value: '480p' },
-					{ name: '720p', value: '720p' },
 					{ name: '1080p', value: '1080p' },
 					{ name: '2K', value: '2K' },
+					{ name: '480p', value: '480p' },
 					{ name: '4K', value: '4K' },
+					{ name: '720p', value: '720p' },
 				],
 				default: '720p',
 				displayOptions: {
@@ -275,7 +278,7 @@ export class Lxmone implements INodeType {
 					},
 				},
 				description:
-					'Optional comma-separated or newline-separated public HTTPS URLs (or data:image/...;base64,... URIs for models supporting inline assets)',
+					'Optional comma-separated or newline-separated public HTTPS URLs or base64 data URIs for models supporting inline assets',
 			},
 			{
 				displayName: 'Last Frame Image',
@@ -329,7 +332,7 @@ export class Lxmone implements INodeType {
 					},
 				},
 				description:
-					'Optional Idempotency-Key header (e.g. ep-{{ $execution.id }}-shot-1) to prevent duplicate charges if a job is triggered twice',
+					'Optional Idempotency-Key header (for example, ep-01-shot-1) to prevent duplicate charges if a job is triggered twice',
 			},
 			{
 				displayName: 'Wait For Completion',
@@ -484,7 +487,8 @@ export class Lxmone implements INodeType {
 						operation: ['generate', 'edit'],
 					},
 				},
-				description: 'Choose a live image model from lxmone.xyz',
+				description:
+					'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 			},
 			{
 				displayName: 'Prompt',
@@ -505,21 +509,21 @@ export class Lxmone implements INodeType {
 				name: 'size',
 				type: 'options',
 				options: [
+					{ name: '1:1', value: '1:1' },
 					{ name: '1024x1024 (Square)', value: '1024x1024' },
 					{ name: '1024x1536 (Portrait)', value: '1024x1536' },
-					{ name: '1536x1024 (Landscape)', value: '1536x1024' },
 					{ name: '1024x1792 (9:16 Vertical)', value: '1024x1792' },
-					{ name: '1792x1024 (16:9 Widescreen)', value: '1792x1024' },
-					{ name: '2048x2048 (2K Square)', value: '2048x2048' },
-					{ name: '9:16', value: '9:16' },
+					{ name: '1536x1024 (Landscape)', value: '1536x1024' },
 					{ name: '16:9', value: '16:9' },
-					{ name: '1:1', value: '1:1' },
+					{ name: '1792x1024 (16:9 Widescreen)', value: '1792x1024' },
+					{ name: '1K', value: '1K' },
+					{ name: '2048x2048 (2K Square)', value: '2048x2048' },
+					{ name: '21:9', value: '21:9' },
+					{ name: '2K', value: '2K' },
 					{ name: '3:4', value: '3:4' },
 					{ name: '4:3', value: '4:3' },
-					{ name: '21:9', value: '21:9' },
-					{ name: '1K', value: '1K' },
-					{ name: '2K', value: '2K' },
 					{ name: '4K', value: '4K' },
+					{ name: '9:16', value: '9:16' },
 				],
 				default: '1024x1024',
 				displayOptions: {
@@ -633,7 +637,8 @@ export class Lxmone implements INodeType {
 						operation: ['generateSpeech'],
 					},
 				},
-				description: 'Speech model (gemini-3.8-flash-tts, seed-tts-3.0, or seed-audio-1.5)',
+				description:
+					'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 			},
 			{
 				displayName: 'Text',
@@ -717,7 +722,7 @@ export class Lxmone implements INodeType {
 					},
 				},
 				description:
-					'Download audio (or wrap gemini-3.8-flash-tts 24kHz PCM as a standard WAV file) into an n8n binary property',
+					'Whether to download audio (or wrap gemini-3.8-flash-tts 24kHz PCM as a standard WAV file) into an n8n binary property',
 			},
 			{
 				displayName: 'Binary Property Name',
@@ -777,14 +782,14 @@ export class Lxmone implements INodeType {
 				type: 'options',
 				options: [
 					{
-						name: 'suno-v5.5 ($0.0773 / request)',
-						value: 'suno-v5.5',
-						description: 'Suno v5.5 synchronous AI music & BGM generation',
-					},
-					{
-						name: 'minimax-music-3 ($0.0773 / request)',
+						name: 'MiniMax Music 3 ($0.0773 / Request)',
 						value: 'minimax-music-3',
 						description: 'MiniMax Music 3 synchronous AI music generation',
+					},
+					{
+						name: 'Suno V5.5 ($0.0773 / Request)',
+						value: 'suno-v5.5',
+						description: 'Suno v5.5 synchronous AI music & BGM generation',
 					},
 				],
 				required: true,
@@ -883,10 +888,10 @@ export class Lxmone implements INodeType {
 				type: 'options',
 				options: [
 					{ name: 'All', value: '' },
-					{ name: 'Video', value: 'video' },
-					{ name: 'Image', value: 'image' },
 					{ name: 'Audio & Music', value: 'audio' },
+					{ name: 'Image', value: 'image' },
 					{ name: 'Language (LLM)', value: 'language' },
+					{ name: 'Video', value: 'video' },
 				],
 				default: '',
 				displayOptions: {
@@ -1788,7 +1793,7 @@ export class Lxmone implements INodeType {
 					continue;
 				}
 				if (error instanceof NodeOperationError) {
-					throw error;
+					throw new NodeOperationError(this.getNode(), error, { itemIndex: i });
 				}
 				throw new NodeOperationError(
 					this.getNode(),

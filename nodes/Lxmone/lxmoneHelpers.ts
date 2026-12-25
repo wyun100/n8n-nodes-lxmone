@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { sleep as n8nSleep } from 'n8n-workflow';
 
 export const DEFAULT_ORIGIN = 'https://lxmone.xyz';
 export const DEFAULT_API_BASE = 'https://lxmone.xyz/v1';
@@ -1153,8 +1154,7 @@ export interface PollAsyncTaskResult {
 	note?: string;
 }
 
-const defaultSleep = (ms: number): Promise<void> =>
-	new Promise((resolve) => setTimeout(resolve, ms));
+const defaultSleep = (ms: number): Promise<void> => n8nSleep(ms);
 
 /**
  * Idempotent GET poller with HTTP 429/409 backoff and immediate halt on
@@ -1511,10 +1511,13 @@ function isPrivateOrLocalHost(hostname: string): boolean {
 }
 
 export function assertSafeDownloadUrl(targetUrl: string, allowedOrigin?: string): URL {
-	let parsed: URL;
+	let parsed: URL | null = null;
 	try {
 		parsed = new URL(targetUrl);
 	} catch {
+		parsed = null;
+	}
+	if (!parsed) {
 		throw new Error(`Invalid download URL: ${targetUrl}`);
 	}
 

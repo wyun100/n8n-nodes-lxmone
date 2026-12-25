@@ -42,7 +42,7 @@ npm install n8n-nodes-lxmone
 2. In n8n, create a new **`lxmone.xyz API`** credential:
    - **API Key:** your `lxmone.xyz` API key
    - **Base URL:** `https://lxmone.xyz` (default)
-3. Click **Test** — verifies connectivity against `GET https://lxmone.xyz/api/v1/docs/model-catalog?lang=en` without triggering any billable request.
+3. Click **Test** — verifies your API key against `GET https://lxmone.xyz/v1/models` without triggering any billable request.
 
 > **Tip:** The **Catalog & Pricing** resource (`List Models` / `Get Pricing`) works with **zero authentication** — no API key needed to inspect live models and USD rates.
 

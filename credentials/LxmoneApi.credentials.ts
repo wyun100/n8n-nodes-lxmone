@@ -2,6 +2,7 @@ import type {
 	IAuthenticateGeneric,
 	ICredentialTestRequest,
 	ICredentialType,
+	Icon,
 	INodeProperties,
 } from 'n8n-workflow';
 
@@ -9,6 +10,11 @@ export class LxmoneApi implements ICredentialType {
 	name = 'lxmoneApi';
 
 	displayName = 'lxmone.xyz API';
+
+	icon: Icon = {
+		light: 'file:../nodes/Lxmone/lxmone.svg',
+		dark: 'file:../nodes/Lxmone/lxmone.dark.svg',
+	};
 
 	documentationUrl = 'https://lxmone.xyz/docs/';
 
@@ -44,7 +50,7 @@ export class LxmoneApi implements ICredentialType {
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: '={{$credentials.baseUrl.replace(/\\/+$/, "").replace(/\\/v1$/i, "")}}',
-			url: '/api/v1/docs/model-catalog?lang=en',
+			url: '/v1/models',
 			method: 'GET',
 		},
 	};
