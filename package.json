@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-lxmone",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Official n8n community node & practical workflow templates for lxmone.xyz (Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.5, PixVerse v7, HappyWan, Seedream 5.5, GPT-Image-2.6, Suno v5.5, TTS)",
   "keywords": [
     "n8n-community-node-package",
@@ -22,7 +22,7 @@
   "homepage": "https://lxmone.xyz/",
   "author": {
     "name": "lxmone.xyz",
-    "email": "support@lxmone.xyz",
+    "email": "424642397@qq.com",
     "url": "https://lxmone.xyz/"
   },
   "repository": {
