@@ -3,66 +3,113 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Zero-Loop 30s Faceless Shorts & Reels Factory (lxmone.xyz)\n\n### 60-Second Setup\n1. Install community node **`n8n-nodes-lxmone`** in n8n Settings -> Community Nodes.\n2. Create **1 single credential** (`lxmone.xyz API`) with your API key from https://lxmone.xyz/pricing\n   - The same credential powers LLM scripting (`/v1/chat/completions`), 30s video, TTS voiceover, and Suno BGM.\n3. Click **Execute Workflow** (or open the Form URL) and enter a topic.\n\n### Why This Upgrades Popular n8n AI Video Templates\n- **Zero Polling Loops:** Replaces fragile 6-8 node `HTTP Submit -> Wait -> Poll -> Switch` loops with built-in auto-polling.\n- **Auto PCM-to-WAV:** `gemini-3.8-flash-tts` raw 24kHz PCM is wrapped into a playable `.wav` binary automatically (zero FFmpeg needed for TTS).\n- **Billing Safety Guard:** `retryOnFail: false` + deterministic `Idempotency-Key` + `IF` branch prevents blind re-billing on `unverified` jobs.\n\n### Transparent USD Cost Per 30s Video (vs $3.00-$12.00 on per-second fal/kie pipelines)\n- **Economy 30s (`minimax-h3-30s`):** Video **$0.1323** + Voice **$0.0221** + BGM **$0.0773** + Script **~$0.0005** = **~$0.23 total**\n- **Cinema 30s (`wan3.0-fixed`):** Video **$1.2132** + Voice **$0.0221** + BGM **$0.0773** + Script **~$0.0005** = **~$1.31 total**\n\nDocs & Live Calculator:\n- MiniMax H3 30s: https://lxmone.xyz/models/minimax-h3-30s-api\n- Wan 3.0 Fixed: https://lxmone.xyz/models/wan3-0-fixed-api\n- Gemini 3.8 Flash TTS: https://lxmone.xyz/models/gemini-3-8-flash-tts-api\n- Suno v5.5 Music: https://lxmone.xyz/models/suno-v5-5-api\n- Cost Calculator: https://lxmone.xyz/tools/ai-video-api-cost-calculator",
-        "height": 400,
-        "width": 640,
-        "color": 5
+        "content": "## 30s Faceless Shorts and Reels Factory\n\n### How it works\n\n1. A form trigger collects topic, visual style, aspect ratio, and model choices.\n2. The workflow fetches live USD rates from lxmone.xyz before spending credits.\n3. An LLM drafts a 30s script, visual prompts, and deterministic idempotency keys.\n4. Video, voiceover, and optional Suno music run in parallel with built-in auto-polling.\n5. Completed runs build a publish manifest and FFmpeg command; unverified jobs log safely without auto-retries.\n\n### Setup steps\n\n- [ ] Install `n8n-nodes-lxmone` in **Settings -> Community Nodes**.\n- [ ] Add one `lxmone.xyz API` credential from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (pay-as-you-go, USDT/USDC from $2).\n- [ ] Assign that credential to the `lxmone.xyz` and script HTTP Request nodes.\n- [ ] Run the Form Trigger (~$0.23 with `minimax-h3-30s` or ~$1.31 with `wan3.0-fixed`).\n\n### Customization\n\n- Swap `Deliver Shorts Package` for Google Drive, Telegram, or Slack.\n- Estimate custom runs in the [Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator).",
+        "width": 480,
+        "height": 912
       },
-      "id": "t1-note-master",
-      "name": "Sticky Note - Overview & Setup",
+      "id": "40e22178-47da-5ef9-be91-a654c6cc9891",
+      "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -380,
-        -380
+        -544,
+        -352
       ]
     },
     {
       "parameters": {
-        "content": "### Stage 1: Brief, Live USD Price Check & Script Planner\n- **Zero-Auth Price Check** fetches live USD rates before spending credits.\n- **LLM Planner (`gpt-6.2-sol`)** outputs strict JSON with 2-segment `---` formatting for `minimax-h3-30s` and continuous framing for `wan3.0-fixed`.\n- *Optional Batch Mode:* Replace the Form Trigger with a Google Sheets Trigger to run daily queued topics.",
-        "height": 190,
-        "width": 820,
-        "color": 6
+        "content": "## Collect brief and fetch pricing\n\nCollects topic, visual style, and model choices via form, then fetches live USD rates before spending credits.",
+        "width": 448,
+        "height": 336,
+        "color": 7
       },
-      "id": "t1-note-stage1",
-      "name": "Sticky Note - Stage 1 Brief & Script",
+      "id": "5312d191-c0f1-5ac8-95bd-1020f244b2d8",
+      "name": "Sticky Note1",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        300,
-        -260
+        16,
+        -32
       ]
     },
     {
       "parameters": {
-        "content": "### Stage 2: Parallel Flat-Rate Media Render (Zero Polling Loops)\n- All 3 tracks (30s Video + Voiceover + Suno BGM) run concurrently.\n- Every billable node has `retryOnFail: false` so timeouts NEVER double-charge.\n- Swap `minimax-h3-30s` ($0.1323) and `wan3.0-fixed` ($1.2132) right in the form.",
-        "height": 190,
-        "width": 560,
-        "color": 4
+        "content": "## Plan script and engine prompts\n\nGenerates narration, hooks, and model-formatted 30s prompts, then builds deterministic idempotency keys.",
+        "width": 448,
+        "height": 336,
+        "color": 7
       },
-      "id": "t1-note-stage2",
-      "name": "Sticky Note - Stage 2 Parallel Render",
+      "id": "f11168dc-a142-5cc6-901a-797b9bcd2048",
+      "name": "Sticky Note2",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1160,
-        -380
+        528,
+        -32
       ]
     },
     {
       "parameters": {
-        "content": "### Stage 3: Billing Safety Guard & Ready-to-Publish Manifest\n- Routes `status === \"completed\"` to final manifest + copy-pasteable FFmpeg mux command + exact USD ledger.\n- Routes `unverified` / `failed` / `timeout` to **Safe Incident Log** with exact `task_id` & `GET /v1/videos/{id}` recovery URL — never auto-resubmits!\n- Compare vs fal/kie: https://lxmone.xyz/compare/fal-ai-alternative | https://lxmone.xyz/compare/kie-ai-alternative",
-        "height": 190,
-        "width": 840,
-        "color": 3
+        "content": "## Render video and voiceover tracks\n\nRuns flat-rate 30s video auto-polling and voiceover synthesis in parallel with automatic retries disabled.",
+        "width": 240,
+        "height": 656,
+        "color": 7
       },
-      "id": "t1-note-stage3",
-      "name": "Sticky Note - Stage 3 Safety & Delivery",
+      "id": "7705d317-9366-5103-933a-f4618b6cc8a8",
+      "name": "Sticky Note3",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1760,
-        -260
+        1216,
+        -352
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Handle optional background music\n\nGenerates an instrumental Suno track when enabled, or returns a clean empty track when disabled.",
+        "width": 480,
+        "height": 496,
+        "color": 7
+      },
+      "id": "770269d4-1570-5540-9856-5fd600f0be6f",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Merge and verify video status\n\nCombines all three media tracks and routes completed videos separately from unverified or failed jobs.",
+        "width": 672,
+        "height": 352,
+        "color": 7
+      },
+      "id": "1b42c50f-bd26-59b8-97e9-ab44a3061bb6",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1632,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Deliver manifest or log incident\n\nBuilds the publish manifest, FFmpeg mux command, and USD ledger, or logs unverified jobs without auto-retrying.",
+        "width": 480,
+        "height": 608,
+        "color": 7
+      },
+      "id": "0ee07979-21a1-576f-aaaa-25817293e3fb",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2384,
+        -160
       ]
     },
     {
@@ -166,8 +213,8 @@
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
       "position": [
-        60,
-        140
+        64,
+        144
       ],
       "webhookId": "a1f4c010-1001-4000-8000-000000000001"
     },
@@ -180,12 +227,12 @@
         "model": "={{ $json['Video Engine'] }}"
       },
       "id": "t1-catalog-pricing",
-      "name": "Fetch Live Video Pricing (Zero-Auth)",
+      "name": "Fetch Live Video Pricing",
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
         320,
-        140
+        144
       ]
     },
     {
@@ -202,12 +249,12 @@
         }
       },
       "id": "t1-llm-script",
-      "name": "Generate 30s Script & Prompts",
+      "name": "Generate 30s Script and Prompts",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        580,
-        140
+        576,
+        144
       ],
       "retryOnFail": false,
       "credentials": {
@@ -220,15 +267,15 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const form = $('Brief Form Trigger').item.json;\nconst pricing = $('Fetch Live Video Pricing (Zero-Auth)').item.json;\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet plan;\ntry {\n  plan = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse LLM JSON script: ' + err.message);\n}\n\nconst videoEngine = String(form['Video Engine'] || 'minimax-h3-30s').trim();\nconst voiceEngine = String(form['Voice Engine'] || 'gemini-3.8-flash-tts').trim();\nconst includeBgm = String(form['Include BGM'] || 'No').startsWith('Yes');\nconst aspectRatio = String(form['Aspect Ratio'] || '9:16').trim();\nconst activeVideoPrompt = videoEngine === 'minimax-h3-30s'\n  ? String(plan.video_prompt_h3_30s || plan.video_prompt_wan30 || '')\n  : String(plan.video_prompt_wan30 || plan.video_prompt_h3_30s || '');\n\nconst matchedPrice = Array.isArray(pricing.models)\n  ? pricing.models.find((m) => m.model === videoEngine) || pricing.models[0] || null\n  : null;\nconst videoUnitUsd = matchedPrice?.per_request_usd ?? matchedPrice?.from_usd ?? (videoEngine === 'minimax-h3-30s' ? 0.1323 : 1.2132);\n\nreturn {\n  json: {\n    topic: form['Topic'],\n    visual_style: form['Visual Style'],\n    video_engine: videoEngine,\n    voice_engine: voiceEngine,\n    voice_id: voiceEngine === 'gemini-3.8-flash-tts' ? 'Kore' : '',\n    include_bgm: includeBgm,\n    aspect_ratio: aspectRatio,\n    idempotency_key: 'shorts-' + $execution.id,\n    title: plan.title || form['Topic'],\n    hook_caption: plan.hook_caption || '',\n    narration_script: plan.narration_script || '',\n    active_video_prompt: activeVideoPrompt,\n    bgm_prompt: plan.bgm_prompt || ('30-second instrumental ' + form['Visual Style'] + ' background soundtrack'),\n    hashtags: Array.isArray(plan.hashtags) ? plan.hashtags : ['#shorts'],\n    live_video_price_usd: Number(videoUnitUsd),\n    live_video_price_summary: matchedPrice?.summary || ('$' + videoUnitUsd + ' flat'),\n  }\n};"
+        "jsCode": "const form = $('Brief Form Trigger').item.json;\nconst pricing = $('Fetch Live Video Pricing').item.json;\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet plan;\ntry {\n  plan = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse LLM JSON script: ' + err.message);\n}\n\nconst videoEngine = String(form['Video Engine'] || 'minimax-h3-30s').trim();\nconst voiceEngine = String(form['Voice Engine'] || 'gemini-3.8-flash-tts').trim();\nconst includeBgm = String(form['Include BGM'] || 'No').startsWith('Yes');\nconst aspectRatio = String(form['Aspect Ratio'] || '9:16').trim();\nconst activeVideoPrompt = videoEngine === 'minimax-h3-30s'\n  ? String(plan.video_prompt_h3_30s || plan.video_prompt_wan30 || '')\n  : String(plan.video_prompt_wan30 || plan.video_prompt_h3_30s || '');\n\nconst matchedPrice = Array.isArray(pricing.models)\n  ? pricing.models.find((m) => m.model === videoEngine) || pricing.models[0] || null\n  : null;\nconst videoUnitUsd = matchedPrice?.per_request_usd ?? matchedPrice?.from_usd ?? (videoEngine === 'minimax-h3-30s' ? 0.1323 : 1.2132);\n\nreturn {\n  json: {\n    topic: form['Topic'],\n    visual_style: form['Visual Style'],\n    video_engine: videoEngine,\n    voice_engine: voiceEngine,\n    voice_id: voiceEngine === 'gemini-3.8-flash-tts' ? 'Kore' : '',\n    include_bgm: includeBgm,\n    aspect_ratio: aspectRatio,\n    idempotency_key: 'shorts-' + $execution.id,\n    title: plan.title || form['Topic'],\n    hook_caption: plan.hook_caption || '',\n    narration_script: plan.narration_script || '',\n    active_video_prompt: activeVideoPrompt,\n    bgm_prompt: plan.bgm_prompt || ('30-second instrumental ' + form['Visual Style'] + ' background soundtrack'),\n    hashtags: Array.isArray(plan.hashtags) ? plan.hashtags : ['#shorts'],\n    live_video_price_usd: Number(videoUnitUsd),\n    live_video_price_summary: matchedPrice?.summary || ('$' + videoUnitUsd + ' flat'),\n  }\n};"
       },
       "id": "t1-parse-plan",
-      "name": "Parse Script & Select Engine Payload",
+      "name": "Parse Script and Select Engine",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        840,
-        140
+        832,
+        144
       ]
     },
     {
@@ -252,12 +299,12 @@
         "binaryPropertyName": "video"
       },
       "id": "t1-render-video",
-      "name": "Render 30s Video (Auto-Poll)",
+      "name": "Render 30s Video",
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
-        1260,
-        -100
+        1264,
+        -96
       ],
       "retryOnFail": false,
       "credentials": {
@@ -285,8 +332,8 @@
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
-        1260,
-        140
+        1264,
+        144
       ],
       "retryOnFail": false,
       "credentials": {
@@ -322,12 +369,12 @@
         "options": {}
       },
       "id": "t1-if-bgm",
-      "name": "Check BGM Enabled",
+      "name": "Check If BGM Enabled",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         1120,
-        400
+        576
       ]
     },
     {
@@ -345,8 +392,8 @@
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
-        1400,
-        320
+        1408,
+        496
       ],
       "retryOnFail": false,
       "credentials": {
@@ -384,12 +431,12 @@
         "options": {}
       },
       "id": "t1-skip-bgm",
-      "name": "Skip BGM (Disabled)",
+      "name": "Skip BGM Track",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1400,
-        500
+        1408,
+        672
       ]
     },
     {
@@ -398,18 +445,18 @@
         "numberInputs": 3
       },
       "id": "t1-merge-assets",
-      "name": "Merge Video + Voice + BGM",
+      "name": "Merge Video Voice and BGM",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
         1680,
-        140
+        144
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const plan = $('Parse Script & Select Engine Payload').first().json;\nconst allItems = $input.all();\n\nlet videoItem = null;\nlet voiceItem = null;\nlet bgmItem = null;\nconst combinedBinary = {};\n\nfor (const item of allItems) {\n  const j = item.json || {};\n  if (item.binary?.video) combinedBinary.video = item.binary.video;\n  if (item.binary?.voiceover) combinedBinary.voiceover = item.binary.voiceover;\n  if (j.model === plan.video_engine || j.video_url !== undefined || j.download_endpoint !== undefined) {\n    videoItem = j;\n  } else if (j.model === plan.voice_engine || j.output_mime_type === 'audio/wav' || j.audio_url !== undefined) {\n    voiceItem = j;\n  } else {\n    bgmItem = j;\n  }\n}\n\nreturn [{\n  json: {\n    ...plan,\n    video_status: videoItem?.status || 'unknown',\n    video_task_id: videoItem?.task_id || '',\n    video_url: videoItem?.video_url || '',\n    video_download_endpoint: videoItem?.download_endpoint || '',\n    video_polls: videoItem?.polls ?? 0,\n    video_safe_to_retry: Boolean(videoItem?.safe_to_retry),\n    video_needs_manual_review: Boolean(videoItem?.needs_manual_review),\n    video_note: videoItem?.note || '',\n    voice_status: voiceItem?.status || 'unknown',\n    voice_output_mime: voiceItem?.output_mime_type || (plan.voice_engine === 'gemini-3.8-flash-tts' ? 'audio/wav' : 'audio/mpeg'),\n    voice_audio_url: voiceItem?.audio_url || '',\n    bgm_status: bgmItem?.status || 'skipped',\n    bgm_content: bgmItem?.content || '',\n  },\n  binary: combinedBinary,\n}];"
+        "jsCode": "const plan = $('Parse Script and Select Engine').first().json;\nconst allItems = $input.all();\n\nlet videoItem = null;\nlet voiceItem = null;\nlet bgmItem = null;\nconst combinedBinary = {};\n\nfor (const item of allItems) {\n  const j = item.json || {};\n  if (item.binary?.video) combinedBinary.video = item.binary.video;\n  if (item.binary?.voiceover) combinedBinary.voiceover = item.binary.voiceover;\n  if (j.model === plan.video_engine || j.video_url !== undefined || j.download_endpoint !== undefined) {\n    videoItem = j;\n  } else if (j.model === plan.voice_engine || j.output_mime_type === 'audio/wav' || j.audio_url !== undefined) {\n    voiceItem = j;\n  } else {\n    bgmItem = j;\n  }\n}\n\nreturn [{\n  json: {\n    ...plan,\n    video_status: videoItem?.status || 'unknown',\n    video_task_id: videoItem?.task_id || '',\n    video_url: videoItem?.video_url || '',\n    video_download_endpoint: videoItem?.download_endpoint || '',\n    video_polls: videoItem?.polls ?? 0,\n    video_safe_to_retry: Boolean(videoItem?.safe_to_retry),\n    video_needs_manual_review: Boolean(videoItem?.needs_manual_review),\n    video_note: videoItem?.note || '',\n    voice_status: voiceItem?.status || 'unknown',\n    voice_output_mime: voiceItem?.output_mime_type || (plan.voice_engine === 'gemini-3.8-flash-tts' ? 'audio/wav' : 'audio/mpeg'),\n    voice_audio_url: voiceItem?.audio_url || '',\n    bgm_status: bgmItem?.status || 'skipped',\n    bgm_content: bgmItem?.content || '',\n  },\n  binary: combinedBinary,\n}];"
       },
       "id": "t1-combine-outputs",
       "name": "Combine Parallel Assets",
@@ -417,7 +464,7 @@
       "typeVersion": 2,
       "position": [
         1920,
-        140
+        144
       ]
     },
     {
@@ -445,12 +492,12 @@
         "options": {}
       },
       "id": "t1-safety-guard",
-      "name": "Video Billing Safety Guard",
+      "name": "Check Video Render Status",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
         2160,
-        140
+        144
       ]
     },
     {
@@ -459,23 +506,23 @@
         "jsCode": "const j = $json;\nconst videoUsd = Number(j.live_video_price_usd || (j.video_engine === 'minimax-h3-30s' ? 0.1323 : 1.2132));\nconst voiceUsd = j.voice_engine === 'gemini-3.8-flash-tts' ? 0.0221 : Number((Math.ceil((j.narration_script || '').length / 1000) * 0.0662).toFixed(4));\nconst bgmUsd = j.include_bgm && j.bgm_status === 'completed' ? 0.0773 : 0;\nconst scriptUsd = 0.0005;\nconst totalUsd = Number((videoUsd + voiceUsd + bgmUsd + scriptUsd).toFixed(4));\nconst voiceExt = j.voice_output_mime === 'audio/wav' ? 'wav' : 'mp3';\n\nconst ffmpegCmd = j.include_bgm && j.bgm_status === 'completed'\n  ? `ffmpeg -i video.mp4 -i voiceover.${voiceExt} -i bgm.mp3 -filter_complex \"[1:a]volume=1.0[vo];[2:a]volume=0.22[bg];[vo][bg]amix=inputs=2:duration=shortest[aout]\" -map 0:v -map \"[aout]\" -c:v copy -c:a aac -shortest final_short.mp4`\n  : `ffmpeg -i video.mp4 -i voiceover.${voiceExt} -map 0:v -map 1:a -c:v copy -c:a aac -shortest final_short.mp4`;\n\nreturn {\n  json: {\n    audit_state: 'VERIFIED_OK',\n    title: j.title,\n    hook_caption: j.hook_caption,\n    hashtags: j.hashtags,\n    aspect_ratio: j.aspect_ratio,\n    assets: {\n      video_task_id: j.video_task_id,\n      video_url: j.video_url,\n      video_download_endpoint: j.video_download_endpoint,\n      voice_output_mime: j.voice_output_mime,\n      voice_audio_url: j.voice_audio_url,\n      bgm_status: j.bgm_status,\n      bgm_content: j.bgm_content,\n    },\n    cost_ledger_usd: {\n      currency: 'USD',\n      script_gpt_6_2_sol: scriptUsd,\n      video_model: j.video_engine,\n      video_usd: videoUsd,\n      voice_model: j.voice_engine,\n      voice_usd: voiceUsd,\n      bgm_usd: bgmUsd,\n      total_estimated_usd: totalUsd,\n      calculator_url: 'https://lxmone.xyz/tools/ai-video-api-cost-calculator',\n    },\n    ffmpeg_mux_command: ffmpegCmd,\n  },\n  binary: $binary,\n};"
       },
       "id": "t1-manifest",
-      "name": "Build Publish Manifest & USD Ledger",
+      "name": "Build Publish Manifest and Ledger",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2440,
-        20
+        2432,
+        16
       ]
     },
     {
       "parameters": {},
       "id": "t1-deliver-stub",
-      "name": "Deliver Shorts Package (Swap Drive/Telegram/Slack)",
+      "name": "Deliver Shorts Package",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
         2720,
-        20
+        16
       ]
     },
     {
@@ -530,12 +577,12 @@
         "options": {}
       },
       "id": "t1-incident-log",
-      "name": "Safe Incident Log (Never Auto-Retry)",
+      "name": "Log Unverified or Failed Video",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2440,
-        280
+        2432,
+        288
       ]
     }
   ],
@@ -544,40 +591,40 @@
       "main": [
         [
           {
-            "node": "Fetch Live Video Pricing (Zero-Auth)",
+            "node": "Fetch Live Video Pricing",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Fetch Live Video Pricing (Zero-Auth)": {
+    "Fetch Live Video Pricing": {
       "main": [
         [
           {
-            "node": "Generate 30s Script & Prompts",
+            "node": "Generate 30s Script and Prompts",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Generate 30s Script & Prompts": {
+    "Generate 30s Script and Prompts": {
       "main": [
         [
           {
-            "node": "Parse Script & Select Engine Payload",
+            "node": "Parse Script and Select Engine",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Parse Script & Select Engine Payload": {
+    "Parse Script and Select Engine": {
       "main": [
         [
           {
-            "node": "Render 30s Video (Auto-Poll)",
+            "node": "Render 30s Video",
             "type": "main",
             "index": 0
           },
@@ -587,18 +634,18 @@
             "index": 0
           },
           {
-            "node": "Check BGM Enabled",
+            "node": "Check If BGM Enabled",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Render 30s Video (Auto-Poll)": {
+    "Render 30s Video": {
       "main": [
         [
           {
-            "node": "Merge Video + Voice + BGM",
+            "node": "Merge Video Voice and BGM",
             "type": "main",
             "index": 0
           }
@@ -609,14 +656,14 @@
       "main": [
         [
           {
-            "node": "Merge Video + Voice + BGM",
+            "node": "Merge Video Voice and BGM",
             "type": "main",
             "index": 1
           }
         ]
       ]
     },
-    "Check BGM Enabled": {
+    "Check If BGM Enabled": {
       "main": [
         [
           {
@@ -627,7 +674,7 @@
         ],
         [
           {
-            "node": "Skip BGM (Disabled)",
+            "node": "Skip BGM Track",
             "type": "main",
             "index": 0
           }
@@ -638,25 +685,25 @@
       "main": [
         [
           {
-            "node": "Merge Video + Voice + BGM",
+            "node": "Merge Video Voice and BGM",
             "type": "main",
             "index": 2
           }
         ]
       ]
     },
-    "Skip BGM (Disabled)": {
+    "Skip BGM Track": {
       "main": [
         [
           {
-            "node": "Merge Video + Voice + BGM",
+            "node": "Merge Video Voice and BGM",
             "type": "main",
             "index": 2
           }
         ]
       ]
     },
-    "Merge Video + Voice + BGM": {
+    "Merge Video Voice and BGM": {
       "main": [
         [
           {
@@ -671,36 +718,36 @@
       "main": [
         [
           {
-            "node": "Video Billing Safety Guard",
+            "node": "Check Video Render Status",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Video Billing Safety Guard": {
+    "Check Video Render Status": {
       "main": [
         [
           {
-            "node": "Build Publish Manifest & USD Ledger",
+            "node": "Build Publish Manifest and Ledger",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Safe Incident Log (Never Auto-Retry)",
+            "node": "Log Unverified or Failed Video",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build Publish Manifest & USD Ledger": {
+    "Build Publish Manifest and Ledger": {
       "main": [
         [
           {
-            "node": "Deliver Shorts Package (Swap Drive/Telegram/Slack)",
+            "node": "Deliver Shorts Package",
             "type": "main",
             "index": 0
           }
