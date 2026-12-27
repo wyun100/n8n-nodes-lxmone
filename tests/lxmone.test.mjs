@@ -149,6 +149,50 @@ test('buildVideoRequestPayload: Seedance 2.5 native assets + auto @image1 inject
 	);
 });
 
+test('buildVideoRequestPayload: Seedance 2.6 family uses seconds key and enforces URL-only on flash-t', () => {
+	const s26Ids = ['seedance-2.6', 'seedance-2.6-flash', 'seedance-2.6-flash-t', 'seedance-2.6-g', 'seedance-2.6-t'];
+	for (const id of s26Ids) {
+		assert.ok(
+			FALLBACK_ALL_MODELS.some((m) => m.name === id),
+			`Expected ${id} in FALLBACK_ALL_MODELS`,
+		);
+	}
+
+	const s26 = buildVideoRequestPayload({
+		model: 'seedance-2.6',
+		prompt: '4K aerial tracking shot across misty fjords',
+		duration: 10,
+		aspectRatio: '16:9',
+		resolution: '4K',
+	});
+	assert.equal(s26.endpoint, '/videos');
+	assert.equal(s26.payload.seconds, 10);
+	assert.equal(s26.payload.duration, undefined);
+	assert.equal(s26.payload.resolution, '4K');
+
+	const s26FlashT = buildVideoRequestPayload({
+		model: 'seedance-2.6-flash-t',
+		prompt: 'flat-rate vertical product showcase',
+		duration: 15,
+		aspectRatio: '9:16',
+		resolution: '720p',
+		referenceImages: ['https://cdn.example.com/product.png'],
+	});
+	assert.equal(s26FlashT.payload.seconds, 15);
+	assert.deepEqual(s26FlashT.payload.reference_images, ['https://cdn.example.com/product.png']);
+
+	assert.throws(
+		() =>
+			buildVideoRequestPayload({
+				model: 'seedance-2.6-flash-t',
+				prompt: 'test',
+				duration: 5,
+				referenceImages: ['data:image/png;base64,AAAA'],
+			}),
+		/only accepts public HTTPS image URLs/i,
+	);
+});
+
 test('buildVideoRequestPayload: happywan and minimax-h3-30s use seconds key; minimax-h3-8s maps first/last frame', () => {
 	const hw = buildVideoRequestPayload({
 		model: 'happywan',

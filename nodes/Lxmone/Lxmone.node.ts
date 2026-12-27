@@ -115,7 +115,7 @@ export class Lxmone implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Generate AI videos (Seedance 2.5, Wan 3.0, MiniMax H3, Kling 4.5, PixVerse v7, HappyWan), images (Seedream 5.5, GPT-Image-2.6, Nano Banana 3), speech (TTS), music (Suno v5.5, MiniMax Music 3), and query live USD pricing via lxmone.xyz',
+			'Generate AI videos (Seedance 2.6 / 2.5, Wan 3.0, MiniMax H3, Kling 4.5, PixVerse v7, HappyWan), images (Seedream 5.5, GPT-Image-2.6, Nano Banana 3), speech (TTS), music (Suno v5.5, MiniMax Music 3), and query live USD pricing via lxmone.xyz',
 		defaults: {
 			name: 'lxmone.xyz',
 		},
