@@ -222,9 +222,10 @@
       "parameters": {
         "resource": "catalog",
         "operation": "getPricing",
-        "purpose": "video",
-        "family": "",
-        "model": "={{ $json['Video Engine'] }}"
+        "additionalOptions": {
+          "purpose": "video",
+          "model": "={{ $json['Video Engine'] }}"
+        }
       },
       "id": "t1-catalog-pricing",
       "name": "Fetch Live Video Pricing",
@@ -284,19 +285,17 @@
         "operation": "generate",
         "model": "={{ $json.video_engine }}",
         "prompt": "={{ $json.active_video_prompt }}",
-        "aspectRatio": "={{ $json.aspect_ratio }}",
-        "resolution": "720p",
-        "duration": 30,
-        "referenceImages": "",
-        "lastFrameImage": "",
-        "referenceVideos": "",
-        "referenceAudios": "",
-        "idempotencyKey": "={{ $json.idempotency_key }}",
-        "waitForCompletion": true,
-        "pollIntervalSeconds": 10,
-        "maxWaitSeconds": 600,
-        "downloadBinary": true,
-        "binaryPropertyName": "video"
+        "additionalOptions": {
+          "aspectRatio": "={{ $json.aspect_ratio }}",
+          "resolution": "720p",
+          "duration": 30,
+          "idempotencyKey": "={{ $json.idempotency_key }}",
+          "waitForCompletion": true,
+          "pollIntervalSeconds": 10,
+          "maxWaitSeconds": 600,
+          "downloadBinary": true,
+          "binaryPropertyName": "video"
+        }
       },
       "id": "t1-render-video",
       "name": "Render 30s Video",
@@ -320,12 +319,14 @@
         "operation": "generateSpeech",
         "model": "={{ $json.voice_engine }}",
         "text": "={{ $json.narration_script }}",
-        "voiceId": "={{ $json.voice_id }}",
-        "waitForCompletion": true,
-        "pollIntervalSeconds": 5,
-        "maxWaitSeconds": 300,
-        "downloadBinary": true,
-        "binaryPropertyName": "voiceover"
+        "additionalOptions": {
+          "voiceId": "={{ $json.voice_id }}",
+          "waitForCompletion": true,
+          "pollIntervalSeconds": 5,
+          "maxWaitSeconds": 300,
+          "downloadBinary": true,
+          "binaryPropertyName": "voiceover"
+        }
       },
       "id": "t1-render-voice",
       "name": "Synthesize Voiceover",
@@ -383,9 +384,11 @@
         "operation": "generateMusic",
         "model": "suno-v5.5",
         "prompt": "={{ $json.bgm_prompt }}",
-        "instrumental": true,
-        "tags": "={{ $json.visual_style + ', cinematic instrumental, background underscore' }}",
-        "title": "={{ $json.title }}"
+        "additionalOptions": {
+          "instrumental": true,
+          "tags": "={{ $json.visual_style + ', cinematic instrumental, background underscore' }}",
+          "title": "={{ $json.title }}"
+        }
       },
       "id": "t1-render-bgm",
       "name": "Generate Instrumental BGM",

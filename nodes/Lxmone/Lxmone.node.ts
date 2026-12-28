@@ -103,6 +103,27 @@ function guessExtensionFromMime(mimeType: string, fallback: string): string {
 	return fallback;
 }
 
+function getOptionParam<T>(
+	ctx: IExecuteFunctions,
+	additionalOptions: IDataObject,
+	name: string,
+	itemIndex: number,
+	defaultValue: T,
+): T {
+	if (additionalOptions[name] !== undefined && additionalOptions[name] !== null) {
+		return additionalOptions[name] as T;
+	}
+	try {
+		const legacy = ctx.getNodeParameter(name, itemIndex, undefined);
+		if (legacy !== undefined && legacy !== null) {
+			return legacy as T;
+		}
+	} catch {
+		// Parameter is scoped to additionalOptions on v0.1.4+
+	}
+	return defaultValue;
+}
+
 export class Lxmone implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'lxmone.xyz',
@@ -211,198 +232,133 @@ export class Lxmone implements INodeType {
 					'Visual and motion description. For Seedance 2.5 models, @image1/@video1 tags are injected automatically if omitted.',
 			},
 			{
-				displayName: 'Aspect Ratio',
-				name: 'aspectRatio',
-				type: 'options',
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: {
+					show: {
+						resource: ['video'],
+						operation: ['generate'],
+					},
+				},
 				options: [
-					{ name: '1:1 (Square)', value: '1:1' },
-					{ name: '16:9 (Landscape)', value: '16:9' },
-					{ name: '21:9 (Cinematic)', value: '21:9' },
-					{ name: '3:4', value: '3:4' },
-					{ name: '4:3', value: '4:3' },
-					{ name: '9:16 (Vertical Shorts / TikTok)', value: '9:16' },
+					{
+						displayName: 'Aspect Ratio',
+						name: 'aspectRatio',
+						type: 'options',
+						options: [
+							{ name: '1:1 (Square)', value: '1:1' },
+							{ name: '16:9 (Landscape)', value: '16:9' },
+							{ name: '21:9 (Cinematic)', value: '21:9' },
+							{ name: '3:4', value: '3:4' },
+							{ name: '4:3', value: '4:3' },
+							{ name: '9:16 (Vertical Shorts / TikTok)', value: '9:16' },
+						],
+						default: '16:9',
+					},
+					{
+						displayName: 'Binary Property Name',
+						name: 'binaryPropertyName',
+						type: 'string',
+						default: 'data',
+						description: 'Name of the n8n binary property used when Download Binary is enabled',
+					},
+					{
+						displayName: 'Download Binary',
+						name: 'downloadBinary',
+						type: 'boolean',
+						default: false,
+						description: 'Whether to download the completed MP4 into an n8n binary property',
+					},
+					{
+						displayName: 'Duration (Seconds)',
+						name: 'duration',
+						type: 'number',
+						typeOptions: {
+							minValue: 1,
+							maxValue: 60,
+						},
+						default: 8,
+						description: 'Clip duration in seconds (exact supported range depends on the chosen model)',
+					},
+					{
+						displayName: 'Idempotency Key',
+						name: 'idempotencyKey',
+						type: 'string',
+						default: '',
+						description:
+							'Optional Idempotency-Key header (for example, ep-01-shot-1) to prevent duplicate charges if a job is triggered twice',
+					},
+					{
+						displayName: 'Last Frame Image',
+						name: 'lastFrameImage',
+						type: 'string',
+						default: '',
+						description:
+							'Optional ending frame URL (supported by minimax-h3-8s and kling-4.5-preview)',
+					},
+					{
+						displayName: 'Max Wait (Seconds)',
+						name: 'maxWaitSeconds',
+						type: 'number',
+						typeOptions: { minValue: 30, maxValue: 1800 },
+						default: 600,
+						description: 'Maximum total seconds to poll when Wait For Completion is enabled',
+					},
+					{
+						displayName: 'Poll Interval (Seconds)',
+						name: 'pollIntervalSeconds',
+						type: 'number',
+						typeOptions: { minValue: 3, maxValue: 60 },
+						default: 8,
+						description: 'Seconds between status polls when Wait For Completion is enabled',
+					},
+					{
+						displayName: 'Reference Audios',
+						name: 'referenceAudios',
+						type: 'string',
+						default: '',
+						description: 'Optional comma-separated or newline-separated public HTTPS reference audio URLs',
+					},
+					{
+						displayName: 'Reference Images',
+						name: 'referenceImages',
+						type: 'string',
+						default: '',
+						description:
+							'Optional comma-separated or newline-separated public HTTPS URLs or base64 data URIs for models supporting inline assets',
+					},
+					{
+						displayName: 'Reference Videos',
+						name: 'referenceVideos',
+						type: 'string',
+						default: '',
+						description: 'Optional comma-separated or newline-separated public HTTPS reference video URLs',
+					},
+					{
+						displayName: 'Resolution',
+						name: 'resolution',
+						type: 'options',
+						options: [
+							{ name: '1080p', value: '1080p' },
+							{ name: '2K', value: '2K' },
+							{ name: '480p', value: '480p' },
+							{ name: '4K', value: '4K' },
+							{ name: '720p', value: '720p' },
+						],
+						default: '720p',
+					},
+					{
+						displayName: 'Wait For Completion',
+						name: 'waitForCompletion',
+						type: 'boolean',
+						default: true,
+						description:
+							'Whether to poll automatically until completed, failed, or unverified (replaces manual Wait + IF polling loops)',
+					},
 				],
-				default: '16:9',
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-					},
-				},
-			},
-			{
-				displayName: 'Resolution',
-				name: 'resolution',
-				type: 'options',
-				options: [
-					{ name: '1080p', value: '1080p' },
-					{ name: '2K', value: '2K' },
-					{ name: '480p', value: '480p' },
-					{ name: '4K', value: '4K' },
-					{ name: '720p', value: '720p' },
-				],
-				default: '720p',
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-					},
-				},
-			},
-			{
-				displayName: 'Duration (Seconds)',
-				name: 'duration',
-				type: 'number',
-				typeOptions: {
-					minValue: 1,
-					maxValue: 60,
-				},
-				default: 8,
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-					},
-				},
-				description: 'Clip duration in seconds (exact supported range depends on the chosen model)',
-			},
-			{
-				displayName: 'Reference Images',
-				name: 'referenceImages',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-					},
-				},
-				description:
-					'Optional comma-separated or newline-separated public HTTPS URLs or base64 data URIs for models supporting inline assets',
-			},
-			{
-				displayName: 'Last Frame Image',
-				name: 'lastFrameImage',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-					},
-				},
-				description:
-					'Optional ending frame URL (supported by minimax-h3-8s and kling-4.5-preview)',
-			},
-			{
-				displayName: 'Reference Videos',
-				name: 'referenceVideos',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-					},
-				},
-				description: 'Optional comma-separated or newline-separated public HTTPS reference video URLs',
-			},
-			{
-				displayName: 'Reference Audios',
-				name: 'referenceAudios',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-					},
-				},
-				description: 'Optional comma-separated or newline-separated public HTTPS reference audio URLs',
-			},
-			{
-				displayName: 'Idempotency Key',
-				name: 'idempotencyKey',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-					},
-				},
-				description:
-					'Optional Idempotency-Key header (for example, ep-01-shot-1) to prevent duplicate charges if a job is triggered twice',
-			},
-			{
-				displayName: 'Wait For Completion',
-				name: 'waitForCompletion',
-				type: 'boolean',
-				default: true,
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-					},
-				},
-				description:
-					'Whether to poll automatically until completed, failed, or unverified (replaces manual Wait + IF polling loops)',
-			},
-			{
-				displayName: 'Poll Interval (Seconds)',
-				name: 'pollIntervalSeconds',
-				type: 'number',
-				typeOptions: { minValue: 3, maxValue: 60 },
-				default: 8,
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-						waitForCompletion: [true],
-					},
-				},
-			},
-			{
-				displayName: 'Max Wait (Seconds)',
-				name: 'maxWaitSeconds',
-				type: 'number',
-				typeOptions: { minValue: 30, maxValue: 1800 },
-				default: 600,
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-						waitForCompletion: [true],
-					},
-				},
-			},
-			{
-				displayName: 'Download Binary',
-				name: 'downloadBinary',
-				type: 'boolean',
-				default: false,
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-						waitForCompletion: [true],
-					},
-				},
-				description: 'Whether to download the completed MP4 into an n8n binary property',
-			},
-			{
-				displayName: 'Binary Property Name',
-				name: 'binaryPropertyName',
-				type: 'string',
-				default: 'data',
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['generate'],
-						waitForCompletion: [true],
-						downloadBinary: [true],
-					},
-				},
 			},
 			{
 				displayName: 'Task ID',
@@ -419,30 +375,33 @@ export class Lxmone implements INodeType {
 				description: 'Existing video task ID returned by Video: Generate',
 			},
 			{
-				displayName: 'Download Binary',
-				name: 'downloadBinary',
-				type: 'boolean',
-				default: false,
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: {
 					show: {
 						resource: ['video'],
 						operation: ['getTask'],
 					},
 				},
-				description: 'Whether to download the completed MP4 into an n8n binary property when ready',
-			},
-			{
-				displayName: 'Binary Property Name',
-				name: 'binaryPropertyName',
-				type: 'string',
-				default: 'data',
-				displayOptions: {
-					show: {
-						resource: ['video'],
-						operation: ['getTask'],
-						downloadBinary: [true],
+				options: [
+					{
+						displayName: 'Binary Property Name',
+						name: 'binaryPropertyName',
+						type: 'string',
+						default: 'data',
+						description: 'Name of the n8n binary property used when Download Binary is enabled',
 					},
-				},
+					{
+						displayName: 'Download Binary',
+						name: 'downloadBinary',
+						type: 'boolean',
+						default: false,
+						description: 'Whether to download the completed MP4 into an n8n binary property when ready',
+					},
+				],
 			},
 
 			// ---------------- IMAGE OPERATIONS ----------------
@@ -505,86 +464,123 @@ export class Lxmone implements INodeType {
 				},
 			},
 			{
-				displayName: 'Size',
-				name: 'size',
-				type: 'options',
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: {
+					show: {
+						resource: ['image'],
+						operation: ['generate'],
+					},
+				},
 				options: [
-					{ name: '1:1', value: '1:1' },
-					{ name: '1024x1024 (Square)', value: '1024x1024' },
-					{ name: '1024x1536 (Portrait)', value: '1024x1536' },
-					{ name: '1024x1792 (9:16 Vertical)', value: '1024x1792' },
-					{ name: '1536x1024 (Landscape)', value: '1536x1024' },
-					{ name: '16:9', value: '16:9' },
-					{ name: '1792x1024 (16:9 Widescreen)', value: '1792x1024' },
-					{ name: '1K', value: '1K' },
-					{ name: '2048x2048 (2K Square)', value: '2048x2048' },
-					{ name: '21:9', value: '21:9' },
-					{ name: '2K', value: '2K' },
-					{ name: '3:4', value: '3:4' },
-					{ name: '4:3', value: '4:3' },
-					{ name: '4K', value: '4K' },
-					{ name: '9:16', value: '9:16' },
+					{
+						displayName: 'Binary Property Name',
+						name: 'binaryPropertyName',
+						type: 'string',
+						default: 'data',
+						description: 'Name of the n8n binary property used when Download Binary is enabled',
+					},
+					{
+						displayName: 'Download Binary',
+						name: 'downloadBinary',
+						type: 'boolean',
+						default: false,
+						description: 'Whether to download or decode the generated image into an n8n binary property',
+					},
+					{
+						displayName: 'Size',
+						name: 'size',
+						type: 'options',
+						options: [
+							{ name: '1:1', value: '1:1' },
+							{ name: '1024x1024 (Square)', value: '1024x1024' },
+							{ name: '1024x1536 (Portrait)', value: '1024x1536' },
+							{ name: '1024x1792 (9:16 Vertical)', value: '1024x1792' },
+							{ name: '1536x1024 (Landscape)', value: '1536x1024' },
+							{ name: '16:9', value: '16:9' },
+							{ name: '1792x1024 (16:9 Widescreen)', value: '1792x1024' },
+							{ name: '1K', value: '1K' },
+							{ name: '2048x2048 (2K Square)', value: '2048x2048' },
+							{ name: '21:9', value: '21:9' },
+							{ name: '2K', value: '2K' },
+							{ name: '3:4', value: '3:4' },
+							{ name: '4:3', value: '4:3' },
+							{ name: '4K', value: '4K' },
+							{ name: '9:16', value: '9:16' },
+						],
+						default: '1024x1024',
+					},
 				],
-				default: '1024x1024',
-				displayOptions: {
-					show: {
-						resource: ['image'],
-						operation: ['generate', 'edit'],
-					},
-				},
 			},
 			{
-				displayName: 'Source Image URLs',
-				name: 'sourceImages',
-				type: 'string',
-				default: '',
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: {
 					show: {
 						resource: ['image'],
 						operation: ['edit'],
 					},
 				},
-				description: 'Comma-separated or newline-separated public HTTPS URLs of source images to edit/fuse',
-			},
-			{
-				displayName: 'Input Binary Properties',
-				name: 'inputBinaryProperties',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['image'],
-						operation: ['edit'],
+				options: [
+					{
+						displayName: 'Binary Property Name',
+						name: 'binaryPropertyName',
+						type: 'string',
+						default: 'data',
+						description: 'Name of the n8n binary property used when Download Binary is enabled',
 					},
-				},
-				description:
-					'Optional comma-separated n8n binary property names (e.g. data or photo1,photo2) to upload as multipart form-data',
-			},
-			{
-				displayName: 'Download Binary',
-				name: 'downloadBinary',
-				type: 'boolean',
-				default: false,
-				displayOptions: {
-					show: {
-						resource: ['image'],
-						operation: ['generate', 'edit'],
+					{
+						displayName: 'Download Binary',
+						name: 'downloadBinary',
+						type: 'boolean',
+						default: false,
+						description: 'Whether to download or decode the generated image into an n8n binary property',
 					},
-				},
-				description: 'Whether to download or decode the generated image into an n8n binary property',
-			},
-			{
-				displayName: 'Binary Property Name',
-				name: 'binaryPropertyName',
-				type: 'string',
-				default: 'data',
-				displayOptions: {
-					show: {
-						resource: ['image'],
-						operation: ['generate', 'edit'],
-						downloadBinary: [true],
+					{
+						displayName: 'Input Binary Properties',
+						name: 'inputBinaryProperties',
+						type: 'string',
+						default: '',
+						description:
+							'Optional comma-separated n8n binary property names (e.g. data or photo1,photo2) to upload as multipart form-data',
 					},
-				},
+					{
+						displayName: 'Size',
+						name: 'size',
+						type: 'options',
+						options: [
+							{ name: '1:1', value: '1:1' },
+							{ name: '1024x1024 (Square)', value: '1024x1024' },
+							{ name: '1024x1536 (Portrait)', value: '1024x1536' },
+							{ name: '1024x1792 (9:16 Vertical)', value: '1024x1792' },
+							{ name: '1536x1024 (Landscape)', value: '1536x1024' },
+							{ name: '16:9', value: '16:9' },
+							{ name: '1792x1024 (16:9 Widescreen)', value: '1792x1024' },
+							{ name: '1K', value: '1K' },
+							{ name: '2048x2048 (2K Square)', value: '2048x2048' },
+							{ name: '21:9', value: '21:9' },
+							{ name: '2K', value: '2K' },
+							{ name: '3:4', value: '3:4' },
+							{ name: '4:3', value: '4:3' },
+							{ name: '4K', value: '4K' },
+							{ name: '9:16', value: '9:16' },
+						],
+						default: '1024x1024',
+					},
+					{
+						displayName: 'Source Image URLs',
+						name: 'sourceImages',
+						type: 'string',
+						default: '',
+						description: 'Comma-separated or newline-separated public HTTPS URLs of source images to edit/fuse',
+					},
+				],
 			},
 
 			// ---------------- AUDIO & MUSIC OPERATIONS ----------------
@@ -656,86 +652,65 @@ export class Lxmone implements INodeType {
 				description: 'Narration script or dialogue text to synthesize',
 			},
 			{
-				displayName: 'Voice ID / Name',
-				name: 'voiceId',
-				type: 'string',
-				default: '',
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: {
 					show: {
 						resource: ['audio'],
 						operation: ['generateSpeech'],
 					},
 				},
-				description:
-					'Optional voice name or ID (e.g. Kore, Puck, Aoede for gemini-3.8-flash-tts; voice_id for seed-tts-3.0)',
-			},
-			{
-				displayName: 'Wait For Completion',
-				name: 'waitForCompletion',
-				type: 'boolean',
-				default: true,
-				displayOptions: {
-					show: {
-						resource: ['audio'],
-						operation: ['generateSpeech'],
+				options: [
+					{
+						displayName: 'Binary Property Name',
+						name: 'binaryPropertyName',
+						type: 'string',
+						default: 'data',
+						description: 'Name of the n8n binary property used when Download Binary is enabled',
 					},
-				},
-				description: 'Whether to auto-poll async speech tasks (seed-tts-3.0 / seed-audio-1.5)',
-			},
-			{
-				displayName: 'Poll Interval (Seconds)',
-				name: 'pollIntervalSeconds',
-				type: 'number',
-				typeOptions: { minValue: 3, maxValue: 60 },
-				default: 6,
-				displayOptions: {
-					show: {
-						resource: ['audio'],
-						operation: ['generateSpeech'],
-						waitForCompletion: [true],
+					{
+						displayName: 'Download Binary',
+						name: 'downloadBinary',
+						type: 'boolean',
+						default: false,
+						description:
+							'Whether to download audio (or wrap gemini-3.8-flash-tts 24kHz PCM as a standard WAV file) into an n8n binary property',
 					},
-				},
-			},
-			{
-				displayName: 'Max Wait (Seconds)',
-				name: 'maxWaitSeconds',
-				type: 'number',
-				typeOptions: { minValue: 30, maxValue: 900 },
-				default: 300,
-				displayOptions: {
-					show: {
-						resource: ['audio'],
-						operation: ['generateSpeech'],
-						waitForCompletion: [true],
+					{
+						displayName: 'Max Wait (Seconds)',
+						name: 'maxWaitSeconds',
+						type: 'number',
+						typeOptions: { minValue: 30, maxValue: 900 },
+						default: 300,
+						description: 'Maximum total seconds to poll when Wait For Completion is enabled',
 					},
-				},
-			},
-			{
-				displayName: 'Download Binary',
-				name: 'downloadBinary',
-				type: 'boolean',
-				default: false,
-				displayOptions: {
-					show: {
-						resource: ['audio'],
-						operation: ['generateSpeech'],
+					{
+						displayName: 'Poll Interval (Seconds)',
+						name: 'pollIntervalSeconds',
+						type: 'number',
+						typeOptions: { minValue: 3, maxValue: 60 },
+						default: 6,
+						description: 'Seconds between status polls when Wait For Completion is enabled',
 					},
-				},
-				description:
-					'Whether to download audio (or wrap gemini-3.8-flash-tts 24kHz PCM as a standard WAV file) into an n8n binary property',
-			},
-			{
-				displayName: 'Binary Property Name',
-				name: 'binaryPropertyName',
-				type: 'string',
-				default: 'data',
-				displayOptions: {
-					show: {
-						resource: ['audio'],
-						operation: ['generateSpeech'],
-						downloadBinary: [true],
+					{
+						displayName: 'Voice ID / Name',
+						name: 'voiceId',
+						type: 'string',
+						default: '',
+						description:
+							'Optional voice name or ID (e.g. Kore, Puck, Aoede for gemini-3.8-flash-tts; voice_id for seed-tts-3.0)',
 					},
-				},
+					{
+						displayName: 'Wait For Completion',
+						name: 'waitForCompletion',
+						type: 'boolean',
+						default: true,
+						description: 'Whether to auto-poll async speech tasks (seed-tts-3.0 / seed-audio-1.5)',
+					},
+				],
 			},
 			{
 				displayName: 'Task ID',
@@ -752,29 +727,33 @@ export class Lxmone implements INodeType {
 				description: 'Existing async audio task ID',
 			},
 			{
-				displayName: 'Download Binary',
-				name: 'downloadBinary',
-				type: 'boolean',
-				default: false,
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: {
 					show: {
 						resource: ['audio'],
 						operation: ['getAudioTask'],
 					},
 				},
-			},
-			{
-				displayName: 'Binary Property Name',
-				name: 'binaryPropertyName',
-				type: 'string',
-				default: 'data',
-				displayOptions: {
-					show: {
-						resource: ['audio'],
-						operation: ['getAudioTask'],
-						downloadBinary: [true],
+				options: [
+					{
+						displayName: 'Binary Property Name',
+						name: 'binaryPropertyName',
+						type: 'string',
+						default: 'data',
+						description: 'Name of the n8n binary property used when Download Binary is enabled',
 					},
-				},
+					{
+						displayName: 'Download Binary',
+						name: 'downloadBinary',
+						type: 'boolean',
+						default: false,
+						description: 'Whether to download the completed audio file into an n8n binary property',
+					},
+				],
 			},
 			{
 				displayName: 'Music Model',
@@ -816,43 +795,40 @@ export class Lxmone implements INodeType {
 				},
 			},
 			{
-				displayName: 'Instrumental',
-				name: 'instrumental',
-				type: 'boolean',
-				default: false,
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: {
 					show: {
 						resource: ['audio'],
 						operation: ['generateMusic'],
 					},
 				},
-				description: 'Whether to generate instrumental background music without vocals',
-			},
-			{
-				displayName: 'Tags',
-				name: 'tags',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['audio'],
-						operation: ['generateMusic'],
+				options: [
+					{
+						displayName: 'Instrumental',
+						name: 'instrumental',
+						type: 'boolean',
+						default: false,
+						description: 'Whether to generate instrumental background music without vocals',
 					},
-				},
-				description: 'Optional genre/mood tags for suno-v5.5 (e.g. upbeat lo-fi synthwave)',
-			},
-			{
-				displayName: 'Title',
-				name: 'title',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['audio'],
-						operation: ['generateMusic'],
+					{
+						displayName: 'Tags',
+						name: 'tags',
+						type: 'string',
+						default: '',
+						description: 'Optional genre/mood tags for suno-v5.5 (e.g. upbeat lo-fi synthwave)',
 					},
-				},
-				description: 'Optional track title for suno-v5.5',
+					{
+						displayName: 'Title',
+						name: 'title',
+						type: 'string',
+						default: '',
+						description: 'Optional track title for suno-v5.5',
+					},
+				],
 			},
 
 			// ---------------- CATALOG & PRICING OPERATIONS ----------------
@@ -883,49 +859,81 @@ export class Lxmone implements INodeType {
 				default: 'listModels',
 			},
 			{
-				displayName: 'Purpose',
-				name: 'purpose',
-				type: 'options',
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: {
+					show: {
+						resource: ['catalog'],
+						operation: ['listModels'],
+					},
+				},
 				options: [
-					{ name: 'All', value: '' },
-					{ name: 'Audio & Music', value: 'audio' },
-					{ name: 'Image', value: 'image' },
-					{ name: 'Language (LLM)', value: 'language' },
-					{ name: 'Video', value: 'video' },
+					{
+						displayName: 'Family',
+						name: 'family',
+						type: 'string',
+						default: '',
+						description: 'Optional family filter (e.g. seedance, wan, kling, minimax-h3, pixverse, music)',
+					},
+					{
+						displayName: 'Purpose',
+						name: 'purpose',
+						type: 'options',
+						options: [
+							{ name: 'All', value: '' },
+							{ name: 'Audio & Music', value: 'audio' },
+							{ name: 'Image', value: 'image' },
+							{ name: 'Language (LLM)', value: 'language' },
+							{ name: 'Video', value: 'video' },
+						],
+						default: '',
+					},
 				],
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['catalog'],
-						operation: ['listModels', 'getPricing'],
-					},
-				},
 			},
 			{
-				displayName: 'Family',
-				name: 'family',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['catalog'],
-						operation: ['listModels', 'getPricing'],
-					},
-				},
-				description: 'Optional family filter (e.g. seedance, wan, kling, minimax-h3, pixverse, music)',
-			},
-			{
-				displayName: 'Model Filter',
-				name: 'model',
-				type: 'string',
-				default: '',
+				displayName: 'Additional Options',
+				name: 'additionalOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				displayOptions: {
 					show: {
 						resource: ['catalog'],
 						operation: ['getPricing'],
 					},
 				},
-				description: 'Optional exact or substring model name filter (e.g. seedance2.5-720s, wan3.0-fixed)',
+				options: [
+					{
+						displayName: 'Family',
+						name: 'family',
+						type: 'string',
+						default: '',
+						description: 'Optional family filter (e.g. seedance, wan, kling, minimax-h3, pixverse, music)',
+					},
+					{
+						displayName: 'Model Filter',
+						name: 'model',
+						type: 'string',
+						default: '',
+						description: 'Optional exact or substring model name filter (e.g. seedance2.5-720s, wan3.0-fixed)',
+					},
+					{
+						displayName: 'Purpose',
+						name: 'purpose',
+						type: 'options',
+						options: [
+							{ name: 'All', value: '' },
+							{ name: 'Audio & Music', value: 'audio' },
+							{ name: 'Image', value: 'image' },
+							{ name: 'Language (LLM)', value: 'language' },
+							{ name: 'Video', value: 'video' },
+						],
+						default: '',
+					},
+				],
 			},
 		],
 	};
@@ -1016,11 +1024,12 @@ export class Lxmone implements INodeType {
 			try {
 				const resource = this.getNodeParameter('resource', i) as string;
 				const operation = this.getNodeParameter('operation', i) as string;
+				const additionalOptions = this.getNodeParameter('additionalOptions', i, {}) as IDataObject;
 
 				if (resource === 'catalog') {
 					const { baseUrl } = await getOptionalCreds();
-					const purpose = ((this.getNodeParameter('purpose', i, '') as string) || '').trim().toLowerCase();
-					const family = ((this.getNodeParameter('family', i, '') as string) || '').trim().toLowerCase();
+					const purpose = (getOptionParam<string>(this, additionalOptions, 'purpose', i, '') || '').trim().toLowerCase();
+					const family = (getOptionParam<string>(this, additionalOptions, 'family', i, '') || '').trim().toLowerCase();
 
 					if (operation === 'listModels') {
 						const live = await fetchLiveCatalog(httpRequest, baseUrl);
@@ -1050,7 +1059,7 @@ export class Lxmone implements INodeType {
 					}
 
 					if (operation === 'getPricing') {
-						const modelFilter = ((this.getNodeParameter('model', i, '') as string) || '').trim();
+						const modelFilter = (getOptionParam<string>(this, additionalOptions, 'model', i, '') || '').trim();
 						let pricing = [] as ReturnType<typeof parseCatalogPricing>;
 						let source = catalogUrlFromBase(baseUrl);
 
@@ -1119,15 +1128,15 @@ export class Lxmone implements INodeType {
 					if (operation === 'generate') {
 						const model = (this.getNodeParameter('model', i) as string).trim();
 						const prompt = this.getNodeParameter('prompt', i) as string;
-						const aspectRatio = this.getNodeParameter('aspectRatio', i, '16:9') as string;
-						const resolution = this.getNodeParameter('resolution', i, '720p') as string;
-						const duration = this.getNodeParameter('duration', i, 8) as number;
-						const referenceImages = parseStringList(this.getNodeParameter('referenceImages', i, ''));
-						const lastFrameImage = ((this.getNodeParameter('lastFrameImage', i, '') as string) || '').trim();
-						const referenceVideos = parseStringList(this.getNodeParameter('referenceVideos', i, ''));
-						const referenceAudios = parseStringList(this.getNodeParameter('referenceAudios', i, ''));
-						const idempotencyKey = ((this.getNodeParameter('idempotencyKey', i, '') as string) || '').trim();
-						const waitForCompletion = this.getNodeParameter('waitForCompletion', i, true) as boolean;
+						const aspectRatio = getOptionParam<string>(this, additionalOptions, 'aspectRatio', i, '16:9');
+						const resolution = getOptionParam<string>(this, additionalOptions, 'resolution', i, '720p');
+						const duration = getOptionParam<number>(this, additionalOptions, 'duration', i, 8);
+						const referenceImages = parseStringList(getOptionParam<unknown>(this, additionalOptions, 'referenceImages', i, ''));
+						const lastFrameImage = (getOptionParam<string>(this, additionalOptions, 'lastFrameImage', i, '') || '').trim();
+						const referenceVideos = parseStringList(getOptionParam<unknown>(this, additionalOptions, 'referenceVideos', i, ''));
+						const referenceAudios = parseStringList(getOptionParam<unknown>(this, additionalOptions, 'referenceAudios', i, ''));
+						const idempotencyKey = (getOptionParam<string>(this, additionalOptions, 'idempotencyKey', i, '') || '').trim();
+						const waitForCompletion = getOptionParam<boolean>(this, additionalOptions, 'waitForCompletion', i, true);
 
 						if (!cachedCatalog) {
 							cachedCatalog = await fetchLiveCatalog(httpRequest, baseUrl);
@@ -1176,9 +1185,9 @@ export class Lxmone implements INodeType {
 							continue;
 						}
 
-						const pollIntervalSeconds = this.getNodeParameter('pollIntervalSeconds', i, 8) as number;
-						const maxWaitSeconds = this.getNodeParameter('maxWaitSeconds', i, 600) as number;
-						const downloadBinary = this.getNodeParameter('downloadBinary', i, false) as boolean;
+						const pollIntervalSeconds = getOptionParam<number>(this, additionalOptions, 'pollIntervalSeconds', i, 8);
+						const maxWaitSeconds = getOptionParam<number>(this, additionalOptions, 'maxWaitSeconds', i, 600);
+						const downloadBinary = getOptionParam<boolean>(this, additionalOptions, 'downloadBinary', i, false);
 
 						const pollResult = await pollAsyncTask({
 							httpRequest,
@@ -1227,7 +1236,7 @@ export class Lxmone implements INodeType {
 
 						if (downloadBinary) {
 							const binaryPropertyName = (
-								this.getNodeParameter('binaryPropertyName', i, 'data') as string
+								getOptionParam<string>(this, additionalOptions, 'binaryPropertyName', i, 'data')
 							).trim() || 'data';
 							let downloaded: { buffer: Buffer; mimeType: string; finalUrl: string };
 							try {
@@ -1263,7 +1272,7 @@ export class Lxmone implements INodeType {
 
 					if (operation === 'getTask') {
 						const taskId = (this.getNodeParameter('taskId', i) as string).trim();
-						const downloadBinary = this.getNodeParameter('downloadBinary', i, false) as boolean;
+						const downloadBinary = getOptionParam<boolean>(this, additionalOptions, 'downloadBinary', i, false);
 
 						const resp = (await httpRequest({
 							method: 'GET',
@@ -1295,7 +1304,7 @@ export class Lxmone implements INodeType {
 
 						if (downloadBinary && (status === 'completed' || status === 'succeeded')) {
 							const binaryPropertyName = (
-								this.getNodeParameter('binaryPropertyName', i, 'data') as string
+								getOptionParam<string>(this, additionalOptions, 'binaryPropertyName', i, 'data')
 							).trim() || 'data';
 							let downloaded: { buffer: Buffer; mimeType: string; finalUrl: string };
 							try {
@@ -1333,8 +1342,8 @@ export class Lxmone implements INodeType {
 				if (resource === 'image') {
 					const model = (this.getNodeParameter('model', i) as string).trim();
 					const prompt = this.getNodeParameter('prompt', i) as string;
-					const size = this.getNodeParameter('size', i, '1024x1024') as string;
-					const downloadBinary = this.getNodeParameter('downloadBinary', i, false) as boolean;
+					const size = getOptionParam<string>(this, additionalOptions, 'size', i, '1024x1024');
+					const downloadBinary = getOptionParam<boolean>(this, additionalOptions, 'downloadBinary', i, false);
 
 					let responseBody: Record<string, unknown>;
 					if (operation === 'generate') {
@@ -1352,8 +1361,8 @@ export class Lxmone implements INodeType {
 							timeoutMs: 180_000,
 						});
 					} else {
-						const sourceUrls = parseStringList(this.getNodeParameter('sourceImages', i, ''));
-						const binaryProps = parseStringList(this.getNodeParameter('inputBinaryProperties', i, ''));
+						const sourceUrls = parseStringList(getOptionParam<unknown>(this, additionalOptions, 'sourceImages', i, ''));
+						const binaryProps = parseStringList(getOptionParam<unknown>(this, additionalOptions, 'inputBinaryProperties', i, ''));
 
 						if (sourceUrls.length === 0 && binaryProps.length === 0) {
 							throw new NodeOperationError(
@@ -1457,7 +1466,7 @@ export class Lxmone implements INodeType {
 
 					if (downloadBinary) {
 						const binaryPropertyName = (
-							this.getNodeParameter('binaryPropertyName', i, 'data') as string
+							getOptionParam<string>(this, additionalOptions, 'binaryPropertyName', i, 'data')
 						).trim() || 'data';
 						if (b64Json) {
 							const buf = Buffer.from(b64Json, 'base64');
@@ -1494,8 +1503,8 @@ export class Lxmone implements INodeType {
 					if (operation === 'generateSpeech') {
 						const model = (this.getNodeParameter('model', i) as string).trim();
 						const text = this.getNodeParameter('text', i) as string;
-						const voiceId = ((this.getNodeParameter('voiceId', i, '') as string) || '').trim();
-						const downloadBinary = this.getNodeParameter('downloadBinary', i, false) as boolean;
+						const voiceId = (getOptionParam<string>(this, additionalOptions, 'voiceId', i, '') || '').trim();
+						const downloadBinary = getOptionParam<boolean>(this, additionalOptions, 'downloadBinary', i, false);
 
 						const built = buildAudioRequestPayload({ model, text, voiceId });
 
@@ -1547,7 +1556,7 @@ export class Lxmone implements INodeType {
 
 							if (downloadBinary) {
 								const binaryPropertyName = (
-									this.getNodeParameter('binaryPropertyName', i, 'data') as string
+									getOptionParam<string>(this, additionalOptions, 'binaryPropertyName', i, 'data')
 								).trim() || 'data';
 								outItem.binary = {
 									[binaryPropertyName]: await this.helpers.prepareBinaryData(
@@ -1571,7 +1580,7 @@ export class Lxmone implements INodeType {
 							timeoutMs: 120_000,
 						});
 						const taskId = extractTaskId(created);
-						const waitForCompletion = this.getNodeParameter('waitForCompletion', i, true) as boolean;
+						const waitForCompletion = getOptionParam<boolean>(this, additionalOptions, 'waitForCompletion', i, true);
 
 						if (!waitForCompletion) {
 							returnData.push({
@@ -1587,8 +1596,8 @@ export class Lxmone implements INodeType {
 							continue;
 						}
 
-						const pollIntervalSeconds = this.getNodeParameter('pollIntervalSeconds', i, 6) as number;
-						const maxWaitSeconds = this.getNodeParameter('maxWaitSeconds', i, 300) as number;
+						const pollIntervalSeconds = getOptionParam<number>(this, additionalOptions, 'pollIntervalSeconds', i, 6);
+						const maxWaitSeconds = getOptionParam<number>(this, additionalOptions, 'maxWaitSeconds', i, 300);
 
 						const pollResult = await pollAsyncTask({
 							httpRequest,
@@ -1635,7 +1644,7 @@ export class Lxmone implements INodeType {
 
 						if (downloadBinary) {
 							const binaryPropertyName = (
-								this.getNodeParameter('binaryPropertyName', i, 'data') as string
+								getOptionParam<string>(this, additionalOptions, 'binaryPropertyName', i, 'data')
 							).trim() || 'data';
 							let dl: { buffer: Buffer; mimeType: string; finalUrl: string };
 							try {
@@ -1669,7 +1678,7 @@ export class Lxmone implements INodeType {
 
 					if (operation === 'getAudioTask') {
 						const taskId = (this.getNodeParameter('taskId', i) as string).trim();
-						const downloadBinary = this.getNodeParameter('downloadBinary', i, false) as boolean;
+						const downloadBinary = getOptionParam<boolean>(this, additionalOptions, 'downloadBinary', i, false);
 
 						const resp = (await httpRequest({
 							method: 'GET',
@@ -1702,7 +1711,7 @@ export class Lxmone implements INodeType {
 
 						if (downloadBinary && (status === 'completed' || status === 'succeeded')) {
 							const binaryPropertyName = (
-								this.getNodeParameter('binaryPropertyName', i, 'data') as string
+								getOptionParam<string>(this, additionalOptions, 'binaryPropertyName', i, 'data')
 							).trim() || 'data';
 							let dl: { buffer: Buffer; mimeType: string; finalUrl: string };
 							try {
@@ -1737,9 +1746,9 @@ export class Lxmone implements INodeType {
 					if (operation === 'generateMusic') {
 						const model = (this.getNodeParameter('model', i) as string).trim();
 						const prompt = this.getNodeParameter('prompt', i) as string;
-						const instrumental = this.getNodeParameter('instrumental', i, false) as boolean;
-						const tags = ((this.getNodeParameter('tags', i, '') as string) || '').trim();
-						const title = ((this.getNodeParameter('title', i, '') as string) || '').trim();
+						const instrumental = getOptionParam<boolean>(this, additionalOptions, 'instrumental', i, false);
+						const tags = (getOptionParam<string>(this, additionalOptions, 'tags', i, '') || '').trim();
+						const title = (getOptionParam<string>(this, additionalOptions, 'title', i, '') || '').trim();
 
 						const payload = buildMusicRequestPayload({
 							model,

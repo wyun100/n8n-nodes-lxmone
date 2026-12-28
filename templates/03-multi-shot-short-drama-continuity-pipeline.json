@@ -219,9 +219,10 @@
       "parameters": {
         "resource": "catalog",
         "operation": "getPricing",
-        "purpose": "video",
-        "family": "",
-        "model": "={{ $json['Video Model'] }}"
+        "additionalOptions": {
+          "purpose": "video",
+          "model": "={{ $json['Video Model'] }}"
+        }
       },
       "id": "t3-catalog-pricing",
       "name": "Fetch Live Episode Pricing",
@@ -238,8 +239,10 @@
         "operation": "generate",
         "model": "seedream-5.5",
         "prompt": "={{ 'Character design turnaround reference sheet on a clean neutral studio backdrop, three consistent full-and-medium views (front view, three-quarter view, side profile) of the exact same character: ' + $('Episode Storyboard Form').item.json['Character Bible'] + ', consistent face, hair, wardrobe, and cinematic film lighting, ultra-detailed photorealistic film still' }}",
-        "size": "16:9",
-        "downloadBinary": false
+        "additionalOptions": {
+          "size": "16:9",
+          "downloadBinary": false
+        }
       },
       "id": "t3-char-anchor",
       "name": "Generate Character Turnaround",
@@ -334,10 +337,11 @@
         "operation": "edit",
         "model": "seedream-5.5",
         "prompt": "={{ $json.keyframe_prompt + ' | Maintain exact facial identity, hair, and wardrobe from the reference character turnaround sheet.' }}",
-        "size": "={{ $json.aspect_ratio }}",
-        "sourceImages": "={{ $json.character_anchor_url }}",
-        "inputBinaryProperties": "",
-        "downloadBinary": false
+        "additionalOptions": {
+          "size": "={{ $json.aspect_ratio }}",
+          "sourceImages": "={{ $json.character_anchor_url }}",
+          "downloadBinary": false
+        }
       },
       "id": "t3-shot-keyframe",
       "name": "Render Shot Keyframe",
@@ -375,19 +379,18 @@
         "operation": "generate",
         "model": "={{ $json.video_model }}",
         "prompt": "={{ $json.visual_prompt + ($json.soundscape ? ' Audio atmosphere: ' + $json.soundscape : '') }}",
-        "aspectRatio": "={{ $json.aspect_ratio }}",
-        "resolution": "={{ $json.resolution }}",
-        "duration": "={{ $json.duration_seconds }}",
-        "referenceImages": "={{ $json.reference_images_csv }}",
-        "lastFrameImage": "",
-        "referenceVideos": "",
-        "referenceAudios": "",
-        "idempotencyKey": "={{ $json.idempotency_key }}",
-        "waitForCompletion": true,
-        "pollIntervalSeconds": 10,
-        "maxWaitSeconds": 600,
-        "downloadBinary": true,
-        "binaryPropertyName": "shot_video"
+        "additionalOptions": {
+          "aspectRatio": "={{ $json.aspect_ratio }}",
+          "resolution": "={{ $json.resolution }}",
+          "duration": "={{ $json.duration_seconds }}",
+          "referenceImages": "={{ $json.reference_images_csv }}",
+          "idempotencyKey": "={{ $json.idempotency_key }}",
+          "waitForCompletion": true,
+          "pollIntervalSeconds": 10,
+          "maxWaitSeconds": 600,
+          "downloadBinary": true,
+          "binaryPropertyName": "shot_video"
+        }
       },
       "id": "t3-render-shot",
       "name": "Render Storyboard Shot Video",

@@ -117,6 +117,21 @@ test('node description enables usableAsTool and contains zero offline/retired mo
 	assert.ok(!/Claude 3\.0/i.test(serializedNode));
 	assert.ok(!/[¥￥]/.test(serializedNode));
 	assert.ok(!/\b1\.5x\b|multiplier/i.test(serializedNode));
+
+	// Enforce n8n verified community node rule: every non-resource/operation top-level field
+	// must either be required: true or be a collection (e.g. additionalOptions)
+	for (const prop of node.description.properties) {
+		if (prop.name === 'resource' || prop.name === 'operation') continue;
+		assert.ok(
+			prop.required === true || prop.type === 'collection',
+			`Top-level property "${prop.name}" must be required: true or inside a collection`,
+		);
+		if (prop.type === 'collection' && Array.isArray(prop.options)) {
+			const names = prop.options.map((o) => String(o.displayName || o.name));
+			const sorted = [...names].sort((a, b) => a.localeCompare(b));
+			assert.deepEqual(names, sorted, `Collection "${prop.name}" options must be alphabetically sorted`);
+		}
+	}
 });
 
 test('buildVideoRequestPayload: Seedance 2.5 native assets + auto @image1 injection', () => {
@@ -840,4 +855,53 @@ test('buildAudioRequestPayload and buildMultipartFormData produce valid specs', 
 
 	const parsedPricing = parseCatalogPricing(FALLBACK_ALL_MODELS, { purpose: 'image' });
 	assert.ok(parsedPricing.every((p) => p.currency === 'USD'));
+});
+
+test('additionalOptions collection works across video, image, audio, and catalog operations', async () => {
+	// Video generate with canonical v0.1.4 additionalOptions
+	const vidRun = createMockExecuteContext({
+		params: {
+			resource: 'video',
+			operation: 'generate',
+			model: 'seedance-2.6',
+			prompt: '4K aerial dolly across snowy ridge',
+			additionalOptions: {
+				aspectRatio: '16:9',
+				resolution: '4K',
+				duration: 10,
+				idempotencyKey: 'v014-test-key',
+				waitForCompletion: false,
+			},
+		},
+		httpHandler: async (opts) => {
+			if (opts.url.includes('/api/v1/docs/model-catalog')) {
+				return { code: 0, data: { models: FALLBACK_ALL_MODELS } };
+			}
+			assert.equal(opts.headers['Idempotency-Key'], 'v014-test-key');
+			assert.equal(opts.body.seconds, 10);
+			assert.equal(opts.body.resolution, '4K');
+			assert.equal(opts.body.aspect_ratio, '16:9');
+			return { statusCode: 200, body: { id: 'vid_v014', status: 'queued' } };
+		},
+	});
+	const [vidOut] = await vidRun.node.execute.call(vidRun.ctx);
+	assert.equal(vidOut[0].json.task_id, 'vid_v014');
+
+	// Catalog getPricing with canonical v0.1.4 additionalOptions
+	const catRun = createMockExecuteContext({
+		credentials: null,
+		params: {
+			resource: 'catalog',
+			operation: 'getPricing',
+			additionalOptions: {
+				purpose: 'video',
+				family: 'minimax-h3',
+				model: 'minimax-h3-30s',
+			},
+		},
+		httpHandler: async () => ({ code: 0, data: { models: FALLBACK_ALL_MODELS } }),
+	});
+	const [catOut] = await catRun.node.execute.call(catRun.ctx);
+	assert.equal(catOut[0].json.count, 1);
+	assert.equal(catOut[0].json.models[0].model, 'minimax-h3-30s');
 });

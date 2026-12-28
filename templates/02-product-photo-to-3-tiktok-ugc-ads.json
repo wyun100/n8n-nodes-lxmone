@@ -250,9 +250,10 @@
       "parameters": {
         "resource": "catalog",
         "operation": "getPricing",
-        "purpose": "video",
-        "family": "",
-        "model": "={{ $json['Video Engine'] }}"
+        "additionalOptions": {
+          "purpose": "video",
+          "model": "={{ $json['Video Engine'] }}"
+        }
       },
       "id": "t2-catalog-pricing",
       "name": "Fetch Live Video Pricing",
@@ -340,10 +341,11 @@
         "operation": "edit",
         "model": "={{ $json.image_engine }}",
         "prompt": "={{ $json.scene_image_prompt }}",
-        "size": "9:16",
-        "sourceImages": "={{ $json.product_photo_url }}",
-        "inputBinaryProperties": "",
-        "downloadBinary": false
+        "additionalOptions": {
+          "size": "9:16",
+          "sourceImages": "={{ $json.product_photo_url }}",
+          "downloadBinary": false
+        }
       },
       "id": "t2-edit-keyframe",
       "name": "Generate Vertical Product Scene",
@@ -381,19 +383,18 @@
         "operation": "generate",
         "model": "={{ $json.video_engine }}",
         "prompt": "={{ $json.video_motion_prompt }}",
-        "aspectRatio": "9:16",
-        "resolution": "720p",
-        "duration": "={{ $json.video_duration }}",
-        "referenceImages": "={{ $json.reference_images_csv }}",
-        "lastFrameImage": "",
-        "referenceVideos": "",
-        "referenceAudios": "",
-        "idempotencyKey": "={{ $json.idempotency_key }}",
-        "waitForCompletion": true,
-        "pollIntervalSeconds": 8,
-        "maxWaitSeconds": 600,
-        "downloadBinary": true,
-        "binaryPropertyName": "video"
+        "additionalOptions": {
+          "aspectRatio": "9:16",
+          "resolution": "720p",
+          "duration": "={{ $json.video_duration }}",
+          "referenceImages": "={{ $json.reference_images_csv }}",
+          "idempotencyKey": "={{ $json.idempotency_key }}",
+          "waitForCompletion": true,
+          "pollIntervalSeconds": 8,
+          "maxWaitSeconds": 600,
+          "downloadBinary": true,
+          "binaryPropertyName": "video"
+        }
       },
       "id": "t2-animate-ad",
       "name": "Animate Vertical UGC Ad Clip",
