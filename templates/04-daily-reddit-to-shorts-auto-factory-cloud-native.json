@@ -1,9 +1,9 @@
 {
-  "name": "Daily Reddit Trend to 30s Faceless Shorts Factory with Telegram Approval (Cloud-Native)",
+  "name": "Daily RSS Trend to 30s Faceless Shorts Factory with Telegram Approval (Cloud-Native)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Daily Reddit Trend to 30s Faceless Shorts Factory\n\n### How it works\n\n1. Fetches hot Reddit posts daily and skips IDs already logged in Google Sheets.\n2. Checks live USD rates on lxmone.xyz and drafts a viral 30s script via `gpt-6.2-sol`.\n3. Sends a Telegram approval prompt with script preview and live USD cost before spending.\n4. Renders a 30s video, 9:16 `seedream-5.5` cover, and `seed-tts-3.0` MP3 voice in parallel.\n5. Uploads assets to Google Drive, updates Sheets, and sends a Telegram delivery card.\n\n### Setup steps\n\n- [ ] Add Generic **Header Auth** (`Authorization: Bearer KEY`) from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (USDT/USDC from $2).\n- [ ] Connect Google Sheets (`Shorts_Ledger`), Google Drive, and Telegram Bot credentials.\n- [ ] Set subreddit, Sheet ID, Drive Folder ID, and Telegram Chat ID in `Set Channel Config`.\n- [ ] Test once (~$0.23 on `minimax-h3-30s`) before activating the daily schedule.\n\n### Customization\n\n- Switch `video_model` to `seedance-2.6-flash-t` (~$0.87), `wan3.0-fixed` (~$1.31), or `seedance-2.6-t` (~$1.53).\n- Self-hosted users can install `n8n-nodes-lxmone`; compare models in the [Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator).",
+        "content": "## Daily RSS Trend to 30s Faceless Shorts Factory\n\n### How it works\n\n1. Reads any RSS feed daily and skips seen post IDs in Sheets.\n2. Checks live USD rates on lxmone.xyz and drafts a 30s script.\n3. Sends a Telegram approval card with USD cost before spending.\n4. Renders 30s video, 9:16 cover, and MP3 voice in parallel.\n5. Archives to Drive, logs Sheets, and sends a Telegram card.\n\n### Setup steps\n\n- [ ] Add **Header Auth** (`Authorization: Bearer KEY`) from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (USDT/USDC from $2).\n- [ ] Create tab `Shorts_Ledger` row 1: `date, post_id, title, video_model, video_drive_url, cover_drive_url, voice_drive_url, usd_total, status`.\n- [ ] Connect Sheets, Drive, and Telegram; fill IDs in `Set Channel Config`.\n- [ ] Test once (~$0.23 on `minimax-h3-30s`) before enabling schedule.\n\n### Customization\n\n- Swap `rss_feed_url` or `video_model` (`seedance-2.6-flash-t` ~$0.87, `wan3.0-fixed` ~$1.31, `seedance-2.6-t` ~$1.53).\n- Compare models in the [Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator); self-hosted users can install `n8n-nodes-lxmone`.",
         "width": 480,
         "height": 912
       },
@@ -18,7 +18,7 @@
     },
     {
       "parameters": {
-        "content": "## Discover daily trending topics\n\nRuns daily on schedule, loads channel settings, pulls hot Reddit posts, and reads published topic history from Google Sheets.",
+        "content": "## Discover daily trending topics\n\nRuns daily on schedule, reads published topic history from Google Sheets, and fetches fresh topics from any RSS feed.",
         "width": 912,
         "height": 320,
         "color": 7
@@ -153,9 +153,9 @@
         "assignments": {
           "assignments": [
             {
-              "id": "cfg-sub",
-              "name": "subreddit",
-              "value": "todayilearned",
+              "id": "cfg-rss",
+              "name": "rss_feed_url",
+              "value": "https://www.reddit.com/r/todayilearned/top/.rss?t=day",
               "type": "string"
             },
             {
@@ -222,32 +222,6 @@
     },
     {
       "parameters": {
-        "method": "GET",
-        "url": "={{ 'https://www.reddit.com/r/' + $json.subreddit + '/hot.json?limit=15' }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "User-Agent",
-              "value": "n8n-shorts-factory/1.0"
-            }
-          ]
-        },
-        "options": {
-          "timeout": 30000
-        }
-      },
-      "id": "d05df478-62bb-5792-b6ee-d07c1a5b43d7",
-      "name": "Fetch Reddit Hot Posts",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        480,
-        160
-      ]
-    },
-    {
-      "parameters": {
         "operation": "read",
         "documentId": {
           "__rl": true,
@@ -266,10 +240,11 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        720,
+        480,
         160
       ],
       "alwaysOutputData": true,
+      "executeOnce": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "GOOGLE_SHEETS_CRED",
@@ -279,8 +254,23 @@
     },
     {
       "parameters": {
+        "url": "={{ $('Set Channel Config').first().json.rss_feed_url }}",
+        "options": {}
+      },
+      "id": "51496153-2e9a-50b3-bc12-8617870a08ab",
+      "name": "Fetch Trending RSS Feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        160
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const redditResp = $('Fetch Reddit Hot Posts').first().json || {};\nconst children = Array.isArray(redditResp?.data?.children) ? redditResp.data.children : [];\nconst historyItems = $input.all() || [];\n\nconst seenIds = new Set();\nfor (const item of historyItems) {\n  const pid = String(item?.json?.post_id || item?.json?.PostID || '').trim();\n  if (pid) seenIds.add(pid);\n}\n\nconst candidates = children\n  .map((c) => c?.data)\n  .filter((p) => {\n    if (!p || !p.id || !p.title) return false;\n    if (p.stickied || p.over_18 || p.removed_by_category) return false;\n    if (seenIds.has(String(p.id).trim())) return false;\n    return true;\n  })\n  .sort((a, b) => Number(b.ups || 0) - Number(a.ups || 0));\n\nif (candidates.length === 0) {\n  return [{ json: { found: false, reason: 'No unseen trending Reddit topics available today.' } }];\n}\n\nconst top = candidates[0];\nconst permalink = top.permalink ? 'https://www.reddit.com' + top.permalink : (top.url || '');\nreturn [{\n  json: {\n    found: true,\n    post_id: String(top.id).trim(),\n    subreddit: String(top.subreddit || $('Set Channel Config').first().json.subreddit || 'todayilearned'),\n    topic_title: String(top.title).trim(),\n    selftext: String(top.selftext || '').slice(0, 1200).trim(),\n    upvotes: Number(top.ups || 0),\n    source_url: permalink,\n  }\n}];"
+        "jsCode": "const rssItems = ($input.all() || []).map((i) => i.json || {});\nconst historyItems = $('Read Published Topic History').all() || [];\nconst cfg = $('Set Channel Config').first().json || {};\n\nconst seenIds = new Set();\nfor (const item of historyItems) {\n  const pid = String(item?.json?.post_id || item?.json?.PostID || '').trim();\n  if (pid) seenIds.add(pid);\n}\n\nconst stableId = (entry) => {\n  const raw = String(entry.guid || entry.id || entry.link || entry.title || '').trim();\n  const compact = raw.replace(/^https?:\\/\\/(www\\.)?/i, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');\n  return compact.slice(-48) || 'topic';\n};\n\nconst stripHtml = (text) =>\n  String(text || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();\n\nconst candidates = rssItems\n  .filter((entry) => entry && entry.title && String(entry.title).trim().length > 8)\n  .map((entry) => ({\n    post_id: stableId(entry),\n    topic_title: String(entry.title).trim(),\n    source_url: String(entry.link || cfg.rss_feed_url || '').trim(),\n    summary: stripHtml(entry.contentSnippet || entry.content || '').slice(0, 1200),\n    pub_date: String(entry.isoDate || entry.pubDate || new Date().toISOString()).trim(),\n    source_feed: String(cfg.rss_feed_url || ''),\n  }))\n  .filter((c) => !seenIds.has(c.post_id));\n\nif (candidates.length === 0) {\n  return [{ json: { found: false, reason: 'No unseen RSS topics available today.' } }];\n}\n\nconst top = candidates[0];\nreturn [{\n  json: {\n    found: true,\n    ...top,\n  },\n}];"
       },
       "id": "bbfd74c1-d8fe-5852-ab4b-ea96f1f319f1",
       "name": "Pick Top Unseen Topic",
@@ -350,7 +340,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6.2-sol',\n  temperature: 0.7,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are an expert faceless vertical shorts producer. Return ONLY valid JSON with keys: viral_score (integer 1-10), viral_reason (1 short sentence), title (<=65 chars), hook_caption (1 punchy sentence), narration_script (75-85 words paced for 28 seconds), video_prompt_h3_30s (EXACTLY two 15s visual segments separated by a standalone line containing only --- describing positive raw camera footage with zero text/subtitles phrases), video_prompt_standard (30s continuous cinematic prompt), cover_prompt (9:16 bold editorial thumbnail scene with clean composition), hashtags (array of 5 strings).'\n    },\n    {\n      role: 'user',\n      content: 'Subreddit: r/' + $('Pick Top Unseen Topic').first().json.subreddit + '\\nUpvotes: ' + $('Pick Top Unseen Topic').first().json.upvotes + '\\nTopic: ' + $('Pick Top Unseen Topic').first().json.topic_title + '\\nContext: ' + $('Pick Top Unseen Topic').first().json.selftext + '\\nVisual Style: ' + $('Set Channel Config').first().json.visual_style\n    }\n  ]\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6.2-sol',\n  temperature: 0.7,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are an expert faceless vertical shorts producer. Return ONLY valid JSON with keys: viral_score (integer 1-10), viral_reason (1 short sentence), title (<=65 chars), hook_caption (1 punchy sentence), narration_script (75-85 words paced for 28 seconds), video_prompt_h3_30s (EXACTLY two 15s visual segments separated by a standalone line containing only --- describing positive raw camera footage with zero text/subtitles phrases), video_prompt_standard (30s continuous cinematic prompt), cover_prompt (9:16 bold editorial thumbnail scene with clean composition), hashtags (array of 5 strings).'\n    },\n    {\n      role: 'user',\n      content: 'Source URL: ' + $('Pick Top Unseen Topic').first().json.source_url + '\\nPublished: ' + $('Pick Top Unseen Topic').first().json.pub_date + '\\nTopic: ' + $('Pick Top Unseen Topic').first().json.topic_title + '\\nContext: ' + $('Pick Top Unseen Topic').first().json.summary + '\\nVisual Style: ' + $('Set Channel Config').first().json.visual_style\n    }\n  ]\n}) }}",
         "options": {
           "timeout": 120000
         }
@@ -374,7 +364,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const cfg = $('Set Channel Config').first().json;\nconst topic = $('Pick Top Unseen Topic').first().json;\nconst catalogBody = $('Fetch Live USD Model Catalog').first().json || {};\nconst rawModels = Array.isArray(catalogBody?.data?.models) ? catalogBody.data.models : [];\n\nconst liveAsciiModels = rawModels.filter(\n  (m) => m && m.available === true && typeof m.name === 'string' && /^[\\x20-\\x7E]+$/.test(m.name)\n);\n\nconst findPriceUsd = (modelName, fallback) => {\n  const hit = liveAsciiModels.find((m) => m.name === modelName);\n  const p = hit?.pricing_usd || {};\n  const val = p.per_request_usd ?? p.from_usd;\n  return typeof val === 'number' && Number.isFinite(val) ? val : fallback;\n};\n\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet plan;\ntry {\n  plan = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse LLM JSON script: ' + err.message);\n}\n\nconst videoModel = String(cfg.video_model || 'minimax-h3-30s').trim();\nconst aspectRatio = String(cfg.aspect_ratio || '9:16').trim();\nconst ttsVoiceId = String(cfg.tts_voice_id || '').trim();\n\nconst videoFallbackMap = {\n  'minimax-h3-30s': 0.1323,\n  'seedance-2.6-flash-t': 0.7721,\n  'wan3.0-fixed': 1.2132,\n  'seedance-2.6-t': 1.4339,\n};\n\nconst videoUsd = findPriceUsd(videoModel, videoFallbackMap[videoModel] ?? 0.1323);\nconst coverUsd = findPriceUsd('seedream-5.5', 0.0264);\nconst ttsRatePer1k = findPriceUsd('seed-tts-3.0', 0.0662);\n\nconst narration = String(plan.narration_script || '').trim();\nconst ttsUnits = Math.max(1, Math.ceil(narration.length / 1000));\nconst ttsUsd = Math.round(ttsRatePer1k * ttsUnits * 10000) / 10000;\nconst llmUsd = 0.001;\nconst totalUsd = Math.round((videoUsd + coverUsd + ttsUsd + llmUsd) * 10000) / 10000;\n\nconst h3Prompt = String(plan.video_prompt_h3_30s || plan.video_prompt_standard || '').trim();\nconst standardPrompt = String(plan.video_prompt_standard || h3Prompt.replace(/\\n---\\n/g, ' ')).trim();\n\nlet videoPayload;\nif (videoModel === 'wan3.0-fixed') {\n  videoPayload = {\n    model: 'wan3.0-fixed',\n    prompt: standardPrompt,\n    duration: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n    generate_audio: true,\n  };\n} else if (videoModel === 'seedance-2.6-t') {\n  videoPayload = {\n    model: 'seedance-2.6-t',\n    prompt: standardPrompt,\n    seconds: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n    generate_audio: true,\n  };\n} else if (videoModel === 'seedance-2.6-flash-t') {\n  videoPayload = {\n    model: 'seedance-2.6-flash-t',\n    prompt: standardPrompt,\n    seconds: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n  };\n} else {\n  videoPayload = {\n    model: 'minimax-h3-30s',\n    prompt: h3Prompt,\n    seconds: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n  };\n}\n\nconst coverPayload = {\n  model: 'seedream-5.5',\n  prompt: String(plan.cover_prompt || ('Dramatic vertical documentary poster for ' + (plan.title || topic.topic_title))).trim(),\n  size: '9:16',\n  n: 1,\n};\n\nconst ttsPayload = {\n  model: 'seed-tts-3.0',\n  prompt: narration,\n};\nif (ttsVoiceId) {\n  ttsPayload.voice_id = ttsVoiceId;\n}\n\nconst safeSlugBase = String(plan.title || topic.topic_title || topic.post_id)\n  .toLowerCase()\n  .replace(/[^a-z0-9]+/g, '-')\n  .replace(/^-+|-+$/g, '')\n  .slice(0, 40) || 'short';\nconst slug = safeSlugBase + '-' + topic.post_id;\n\nreturn {\n  json: {\n    post_id: topic.post_id,\n    subreddit: topic.subreddit,\n    source_url: topic.source_url,\n    upvotes: topic.upvotes,\n    slug,\n    idempotency_key: 'shorts-' + topic.post_id + '-' + $execution.id,\n    viral_score: Number(plan.viral_score || 0),\n    viral_reason: String(plan.viral_reason || ''),\n    title: String(plan.title || topic.topic_title),\n    hook_caption: String(plan.hook_caption || ''),\n    narration_script: narration,\n    hashtags: Array.isArray(plan.hashtags) ? plan.hashtags : ['#shorts'],\n    video_model: videoModel,\n    estimated_video_usd: videoUsd,\n    estimated_cover_usd: coverUsd,\n    estimated_tts_usd: ttsUsd,\n    estimated_llm_usd: llmUsd,\n    estimated_total_usd: totalUsd,\n    video_payload: videoPayload,\n    cover_payload: coverPayload,\n    tts_payload: ttsPayload,\n  },\n};"
+        "jsCode": "const cfg = $('Set Channel Config').first().json;\nconst topic = $('Pick Top Unseen Topic').first().json;\nconst catalogBody = $('Fetch Live USD Model Catalog').first().json || {};\nconst rawModels = Array.isArray(catalogBody?.data?.models) ? catalogBody.data.models : [];\n\nconst liveAsciiModels = rawModels.filter(\n  (m) => m && m.available === true && typeof m.name === 'string' && /^[\\x20-\\x7E]+$/.test(m.name)\n);\n\nconst findPriceUsd = (modelName, fallback) => {\n  const hit = liveAsciiModels.find((m) => m.name === modelName);\n  const p = hit?.pricing_usd || {};\n  const val = p.per_request_usd ?? p.from_usd;\n  return typeof val === 'number' && Number.isFinite(val) ? val : fallback;\n};\n\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet plan;\ntry {\n  plan = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse LLM JSON script: ' + err.message);\n}\n\nconst videoModel = String(cfg.video_model || 'minimax-h3-30s').trim();\nconst aspectRatio = String(cfg.aspect_ratio || '9:16').trim();\nconst ttsVoiceId = String(cfg.tts_voice_id || '').trim();\n\nconst videoFallbackMap = {\n  'minimax-h3-30s': 0.1323,\n  'seedance-2.6-flash-t': 0.7721,\n  'wan3.0-fixed': 1.2132,\n  'seedance-2.6-t': 1.4339,\n};\n\nconst videoUsd = findPriceUsd(videoModel, videoFallbackMap[videoModel] ?? 0.1323);\nconst coverUsd = findPriceUsd('seedream-5.5', 0.0264);\nconst ttsRatePer1k = findPriceUsd('seed-tts-3.0', 0.0662);\n\nconst narration = String(plan.narration_script || '').trim();\nconst ttsUnits = Math.max(1, Math.ceil(narration.length / 1000));\nconst ttsUsd = Math.round(ttsRatePer1k * ttsUnits * 10000) / 10000;\nconst llmUsd = 0.001;\nconst totalUsd = Math.round((videoUsd + coverUsd + ttsUsd + llmUsd) * 10000) / 10000;\n\nconst h3Prompt = String(plan.video_prompt_h3_30s || plan.video_prompt_standard || '').trim();\nconst standardPrompt = String(plan.video_prompt_standard || h3Prompt.replace(/\\n---\\n/g, ' ')).trim();\n\nlet videoPayload;\nif (videoModel === 'wan3.0-fixed') {\n  videoPayload = {\n    model: 'wan3.0-fixed',\n    prompt: standardPrompt,\n    duration: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n    generate_audio: true,\n  };\n} else if (videoModel === 'seedance-2.6-t') {\n  videoPayload = {\n    model: 'seedance-2.6-t',\n    prompt: standardPrompt,\n    seconds: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n    generate_audio: true,\n  };\n} else if (videoModel === 'seedance-2.6-flash-t') {\n  videoPayload = {\n    model: 'seedance-2.6-flash-t',\n    prompt: standardPrompt,\n    seconds: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n  };\n} else {\n  videoPayload = {\n    model: 'minimax-h3-30s',\n    prompt: h3Prompt,\n    seconds: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n  };\n}\n\nconst coverPayload = {\n  model: 'seedream-5.5',\n  prompt: String(plan.cover_prompt || ('Dramatic vertical documentary poster for ' + (plan.title || topic.topic_title))).trim(),\n  size: '9:16',\n  n: 1,\n  response_format: 'url',\n};\n\nconst ttsPayload = {\n  model: 'seed-tts-3.0',\n  prompt: narration,\n};\nif (ttsVoiceId) {\n  ttsPayload.voice_id = ttsVoiceId;\n}\n\nconst safeSlugBase = String(plan.title || topic.topic_title || topic.post_id)\n  .toLowerCase()\n  .replace(/[^a-z0-9]+/g, '-')\n  .replace(/^-+|-+$/g, '')\n  .slice(0, 40) || 'short';\nconst slug = safeSlugBase + '-' + String(topic.post_id || 'id').slice(-10);\n\nreturn {\n  json: {\n    post_id: topic.post_id,\n    source_feed: topic.source_feed,\n    source_url: topic.source_url,\n    pub_date: topic.pub_date,\n    slug,\n    idempotency_key: 'shorts-' + topic.post_id + '-' + $execution.id,\n    viral_score: Number(plan.viral_score || 0),\n    viral_reason: String(plan.viral_reason || ''),\n    title: String(plan.title || topic.topic_title),\n    hook_caption: String(plan.hook_caption || ''),\n    narration_script: narration,\n    hashtags: Array.isArray(plan.hashtags) ? plan.hashtags : ['#shorts'],\n    video_model: videoModel,\n    estimated_video_usd: videoUsd,\n    estimated_cover_usd: coverUsd,\n    estimated_tts_usd: ttsUsd,\n    estimated_llm_usd: llmUsd,\n    estimated_total_usd: totalUsd,\n    video_payload: videoPayload,\n    cover_payload: coverPayload,\n    tts_payload: ttsPayload,\n  },\n};"
       },
       "id": "4fc7b58b-7838-519b-a29a-ae1fdf57d0e2",
       "name": "Prepare Media Job Payloads",
@@ -422,7 +412,7 @@
       "parameters": {
         "operation": "sendAndWait",
         "chatId": "={{ $('Set Channel Config').first().json.telegram_chat_id }}",
-        "message": "={{ 'New Viral Short Ready for Render\\n\\n' + 'Title: ' + $json.title + '\\n' + 'Source: r/' + $json.subreddit + ' (' + $json.upvotes + ' upvotes)\\n' + 'Viral Score: ' + $json.viral_score + '/10 — ' + $json.viral_reason + '\\n\\n' + 'Hook: ' + $json.hook_caption + '\\n\\n' + 'Script Preview: ' + $json.narration_script + '\\n\\n' + 'Video Engine: ' + $json.video_model + '\\n' + 'Estimated Live Cost: $' + $json.estimated_total_usd + ' USD' + ' (Video $' + $json.estimated_video_usd + ' + Cover $' + $json.estimated_cover_usd + ' + Voice $' + $json.estimated_tts_usd + ')' }}",
+        "message": "={{ 'New Viral Short Ready for Render\\n\\n' + 'Title: ' + $json.title + '\\n' + 'Source: ' + $json.source_url + '\\n' + 'Viral Score: ' + $json.viral_score + '/10 — ' + $json.viral_reason + '\\n\\n' + 'Hook: ' + $json.hook_caption + '\\n\\n' + 'Script Preview: ' + $json.narration_script + '\\n\\n' + 'Video Engine: ' + $json.video_model + '\\n' + 'Estimated Live Cost: $' + $json.estimated_total_usd + ' USD' + ' (Video $' + $json.estimated_video_usd + ' + Cover $' + $json.estimated_cover_usd + ' + Voice $' + $json.estimated_tts_usd + ')' }}",
         "responseType": "approval",
         "approvalOptions": {
           "values": {
@@ -606,7 +596,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const prev = $('Wait 15s for Video Render').item.json || {};\nconst taskId = String(prev.task_id || '').trim();\nconst attempt = Number(prev.attempt || 0) + 1;\nconst maxAttempts = Number(prev.max_attempts || 24);\nconst statusCode = Number($json.statusCode ?? 200);\nconst rawBody = $json.body ?? $json;\nconst body = typeof rawBody === 'string' ? (() => { try { return JSON.parse(rawBody); } catch { return {}; } })() : (rawBody || {});\nconst recoveryUrl = 'https://lxmone.xyz/v1/videos/' + taskId;\n\nif (statusCode === 429 || statusCode === 409) {\n  if (attempt >= maxAttempts) {\n    return {\n      json: {\n        asset_type: 'video',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'timeout',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'Polling hit rate-limit cap. Check recovery_url before starting a new billable job.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'rate_limited_backoff',\n      route: 'pending',\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (statusCode < 200 || statusCode >= 300) {\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'unverified',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Unexpected HTTP ' + statusCode + ' during status check. Inspect task via recovery_url; do not auto-retry.',\n    },\n  };\n}\n\nconst taskStatus = String(body.status || body.data?.status || '').toLowerCase();\nconst meta = body.metadata || body.data?.metadata || {};\nconst mediaUrl = String(meta.direct_url || body.video_url || body.url || body.data?.video_url || '').trim();\n\nif (taskStatus === 'completed' || taskStatus === 'succeeded') {\n  if (!mediaUrl) {\n    return {\n      json: {\n        asset_type: 'video',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'unverified',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'Video completed without a direct download URL. Fetch ' + recoveryUrl + '/content manually.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'completed',\n      route: 'completed',\n      media_url: mediaUrl,\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (taskStatus === 'failed' || taskStatus === 'unverified') {\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: taskStatus,\n      route: 'incident',\n      safe_to_retry: taskStatus === 'failed',\n      recovery_url: recoveryUrl,\n      note: taskStatus === 'failed'\n        ? 'Upstream video render failed (auto-refunded on lxmone.xyz).'\n        : 'Video ended in unverified state. Check lxmone.xyz dashboard before resubmitting.',\n    },\n  };\n}\n\nif (attempt >= maxAttempts) {\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'timeout',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Exceeded max video poll attempts. Inspect recovery_url later without double-submitting.',\n    },\n  };\n}\n\nreturn {\n  json: {\n    asset_type: 'video',\n    task_id: taskId,\n    attempt,\n    max_attempts: maxAttempts,\n    status: taskStatus || 'processing',\n    route: 'pending',\n    recovery_url: recoveryUrl,\n  },\n};"
+        "jsCode": "let prev = {};\ntry {\n  prev = $('Wait 15s for Video Render').item.json || {};\n} catch {\n  const runs = $('Wait 15s for Video Render').all(0, $runIndex);\n  prev = (runs && runs[0]?.json) || $('Init Video Poll Counter').first().json || {};\n}\nconst taskId = String(prev.task_id || $('Init Video Poll Counter').first().json?.task_id || '').trim();\nconst attempt = Number(prev.attempt || 0) + 1;\nconst maxAttempts = Number(prev.max_attempts || 24);\nconst statusCode = Number($json.statusCode ?? 200);\nconst rawBody = $json.body ?? $json;\nconst body = typeof rawBody === 'string' ? (() => { try { return JSON.parse(rawBody); } catch { return {}; } })() : (rawBody || {});\nconst recoveryUrl = 'https://lxmone.xyz/v1/videos/' + taskId;\n\nif (statusCode === 429 || statusCode === 409) {\n  if (attempt >= maxAttempts) {\n    return {\n      json: {\n        asset_type: 'video',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'timeout',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'Polling hit rate-limit cap. Check recovery_url before starting a new billable job.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'rate_limited_backoff',\n      route: 'pending',\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (statusCode < 200 || statusCode >= 300) {\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'unverified',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Unexpected HTTP ' + statusCode + ' during status check. Inspect task via recovery_url; do not auto-retry.',\n    },\n  };\n}\n\nconst taskStatus = String(body.status || body.data?.status || '').toLowerCase();\nconst meta = body.metadata || body.data?.metadata || {};\nconst mediaUrl = String(meta.direct_url || body.video_url || body.url || body.data?.video_url || '').trim();\n\nif (taskStatus === 'completed' || taskStatus === 'succeeded') {\n  if (!mediaUrl) {\n    return {\n      json: {\n        asset_type: 'video',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'unverified',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'Video completed without a direct download URL. Fetch ' + recoveryUrl + '/content manually.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'completed',\n      route: 'completed',\n      media_url: mediaUrl,\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (taskStatus === 'failed' || taskStatus === 'unverified') {\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: taskStatus,\n      route: 'incident',\n      safe_to_retry: taskStatus === 'failed',\n      recovery_url: recoveryUrl,\n      note: taskStatus === 'failed'\n        ? 'Upstream video render failed (auto-refunded on lxmone.xyz).'\n        : 'Video ended in unverified state. Check lxmone.xyz dashboard before resubmitting.',\n    },\n  };\n}\n\nif (attempt >= maxAttempts) {\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'timeout',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Exceeded max video poll attempts. Inspect recovery_url later without double-submitting.',\n    },\n  };\n}\n\nreturn {\n  json: {\n    asset_type: 'video',\n    task_id: taskId,\n    attempt,\n    max_attempts: maxAttempts,\n    status: taskStatus || 'processing',\n    route: 'pending',\n    recovery_url: recoveryUrl,\n  },\n};"
       },
       "id": "a2b89cd5-b371-5ed8-8b4e-00f0ca2eb65d",
       "name": "Evaluate Video Poll State",
@@ -961,7 +951,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const prev = $('Wait 6s for Voice Render').item.json || {};\nconst taskId = String(prev.task_id || '').trim();\nconst attempt = Number(prev.attempt || 0) + 1;\nconst maxAttempts = Number(prev.max_attempts || 20);\nconst statusCode = Number($json.statusCode ?? 200);\nconst rawBody = $json.body ?? $json;\nconst body = typeof rawBody === 'string' ? (() => { try { return JSON.parse(rawBody); } catch { return {}; } })() : (rawBody || {});\nconst recoveryUrl = 'https://lxmone.xyz/v1/audio/tasks/' + taskId;\n\nif (statusCode === 429 || statusCode === 409) {\n  if (attempt >= maxAttempts) {\n    return {\n      json: {\n        asset_type: 'voiceover',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'timeout',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'TTS polling hit rate-limit cap. Inspect recovery_url before retrying.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'rate_limited_backoff',\n      route: 'pending',\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (statusCode < 200 || statusCode >= 300) {\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'unverified',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Unexpected HTTP ' + statusCode + ' while polling voiceover task.',\n    },\n  };\n}\n\nconst taskStatus = String(body.status || body.data?.status || '').toLowerCase();\nconst meta = body.metadata || body.data?.metadata || {};\nconst mediaUrl = String(meta.direct_url || body.audio_url || body.url || body.data?.audio_url || '').trim();\n\nif (taskStatus === 'completed' || taskStatus === 'succeeded') {\n  if (!mediaUrl) {\n    return {\n      json: {\n        asset_type: 'voiceover',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'unverified',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'Voiceover completed without an audio download URL.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'completed',\n      route: 'completed',\n      media_url: mediaUrl,\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (taskStatus === 'failed' || taskStatus === 'unverified') {\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: taskStatus,\n      route: 'incident',\n      safe_to_retry: taskStatus === 'failed',\n      recovery_url: recoveryUrl,\n      note: 'Voiceover synthesis ended with status: ' + taskStatus,\n    },\n  };\n}\n\nif (attempt >= maxAttempts) {\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'timeout',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Exceeded max voiceover poll attempts. Inspect recovery_url without double-submitting.',\n    },\n  };\n}\n\nreturn {\n  json: {\n    asset_type: 'voiceover',\n    task_id: taskId,\n    attempt,\n    max_attempts: maxAttempts,\n    status: taskStatus || 'processing',\n    route: 'pending',\n    recovery_url: recoveryUrl,\n  },\n};"
+        "jsCode": "let prev = {};\ntry {\n  prev = $('Wait 6s for Voice Render').item.json || {};\n} catch {\n  const runs = $('Wait 6s for Voice Render').all(0, $runIndex);\n  prev = (runs && runs[0]?.json) || $('Init Voice Poll Counter').first().json || {};\n}\nconst taskId = String(prev.task_id || $('Init Voice Poll Counter').first().json?.task_id || '').trim();\nconst attempt = Number(prev.attempt || 0) + 1;\nconst maxAttempts = Number(prev.max_attempts || 20);\nconst statusCode = Number($json.statusCode ?? 200);\nconst rawBody = $json.body ?? $json;\nconst body = typeof rawBody === 'string' ? (() => { try { return JSON.parse(rawBody); } catch { return {}; } })() : (rawBody || {});\nconst recoveryUrl = 'https://lxmone.xyz/v1/audio/tasks/' + taskId;\n\nif (statusCode === 429 || statusCode === 409) {\n  if (attempt >= maxAttempts) {\n    return {\n      json: {\n        asset_type: 'voiceover',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'timeout',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'TTS polling hit rate-limit cap. Inspect recovery_url before retrying.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'rate_limited_backoff',\n      route: 'pending',\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (statusCode < 200 || statusCode >= 300) {\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'unverified',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Unexpected HTTP ' + statusCode + ' while polling voiceover task.',\n    },\n  };\n}\n\nconst taskStatus = String(body.status || body.data?.status || '').toLowerCase();\nconst meta = body.metadata || body.data?.metadata || {};\nconst mediaUrl = String(meta.direct_url || body.audio_url || body.url || body.data?.audio_url || '').trim();\n\nif (taskStatus === 'completed' || taskStatus === 'succeeded') {\n  if (!mediaUrl) {\n    return {\n      json: {\n        asset_type: 'voiceover',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'unverified',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'Voiceover completed without an audio download URL.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'completed',\n      route: 'completed',\n      media_url: mediaUrl,\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (taskStatus === 'failed' || taskStatus === 'unverified') {\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: taskStatus,\n      route: 'incident',\n      safe_to_retry: taskStatus === 'failed',\n      recovery_url: recoveryUrl,\n      note: 'Voiceover synthesis ended with status: ' + taskStatus,\n    },\n  };\n}\n\nif (attempt >= maxAttempts) {\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'timeout',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Exceeded max voiceover poll attempts. Inspect recovery_url without double-submitting.',\n    },\n  };\n}\n\nreturn {\n  json: {\n    asset_type: 'voiceover',\n    task_id: taskId,\n    attempt,\n    max_attempts: maxAttempts,\n    status: taskStatus || 'processing',\n    route: 'pending',\n    recovery_url: recoveryUrl,\n  },\n};"
       },
       "id": "1e90b74e-9614-5589-ba6f-c233448e7f72",
       "name": "Evaluate Voice Poll State",
@@ -1134,7 +1124,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const plan = $('Prepare Media Job Payloads').first().json;\nconst videoState = $('Evaluate Video Poll State').first().json || {};\nconst voiceState = $('Evaluate Voice Poll State').first().json || {};\nconst items = $input.all().map((i) => i.json || {});\n\nconst findLink = (suffix, fallbackIdx) => {\n  const matched = items.find((f) => String(f.name || '').endsWith(suffix)) || items[fallbackIdx] || {};\n  return matched.webViewLink || (matched.id ? 'https://drive.google.com/file/d/' + matched.id + '/view' : '');\n};\n\nconst videoDriveUrl = findLink('.mp4', 0);\nconst coverDriveUrl = findLink('-cover.png', 1);\nconst voiceDriveUrl = findLink('-voice.mp3', 2);\nconst hashtagsText = Array.isArray(plan.hashtags) ? plan.hashtags.join(' ') : '#shorts';\nconst slug = plan.slug || 'short';\n\nconst ffmpegCmd = `ffmpeg -i ${slug}.mp4 -i ${slug}-voice.mp3 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -shortest ${slug}-final.mp4`;\n\nreturn [{\n  json: {\n    date: new Date().toISOString().slice(0, 10),\n    post_id: plan.post_id,\n    subreddit: plan.subreddit,\n    source_url: plan.source_url,\n    title: plan.title,\n    hook_caption: plan.hook_caption,\n    hashtags: hashtagsText,\n    viral_score: plan.viral_score,\n    video_model: plan.video_model,\n    video_task_id: videoState.task_id || '',\n    voice_task_id: voiceState.task_id || '',\n    video_drive_url: videoDriveUrl,\n    cover_drive_url: coverDriveUrl,\n    voice_drive_url: voiceDriveUrl,\n    usd_video: plan.estimated_video_usd,\n    usd_cover: plan.estimated_cover_usd,\n    usd_voice: plan.estimated_tts_usd,\n    usd_total: plan.estimated_total_usd,\n    ffmpeg_mux_command: ffmpegCmd,\n    status: 'Ready to Publish',\n  },\n}];"
+        "jsCode": "const plan = $('Prepare Media Job Payloads').first().json;\nconst videoState = ($('Evaluate Video Poll State').last() || $('Evaluate Video Poll State').first())?.json || {};\nconst voiceState = ($('Evaluate Voice Poll State').last() || $('Evaluate Voice Poll State').first())?.json || {};\nconst items = $input.all().map((i) => i.json || {});\n\nconst findLink = (suffix, fallbackIdx) => {\n  const matched = items.find((f) => String(f.name || '').endsWith(suffix)) || items[fallbackIdx] || {};\n  return matched.webViewLink || (matched.id ? 'https://drive.google.com/file/d/' + matched.id + '/view' : '');\n};\n\nconst videoDriveUrl = findLink('.mp4', 0);\nconst coverDriveUrl = findLink('-cover.png', 1);\nconst voiceDriveUrl = findLink('-voice.mp3', 2);\nconst hashtagsText = Array.isArray(plan.hashtags) ? plan.hashtags.join(' ') : '#shorts';\nconst slug = plan.slug || 'short';\n\nconst ffmpegCmd = `ffmpeg -i ${slug}.mp4 -i ${slug}-voice.mp3 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -shortest ${slug}-final.mp4`;\n\nreturn [{\n  json: {\n    date: new Date().toISOString().slice(0, 10),\n    post_id: plan.post_id,\n    source_url: plan.source_url,\n    title: plan.title,\n    hook_caption: plan.hook_caption,\n    hashtags: hashtagsText,\n    viral_score: plan.viral_score,\n    video_model: plan.video_model,\n    video_task_id: videoState.task_id || '',\n    voice_task_id: voiceState.task_id || '',\n    video_drive_url: videoDriveUrl,\n    cover_drive_url: coverDriveUrl,\n    voice_drive_url: voiceDriveUrl,\n    usd_total: plan.estimated_total_usd,\n    ffmpeg_mux_command: ffmpegCmd,\n    status: 'Ready to Publish',\n  },\n}];"
       },
       "id": "59c2a845-9327-5a3f-b334-0cc83ee90cc8",
       "name": "Compile Shorts Delivery Pack",
@@ -1225,10 +1215,10 @@
             "post_id": "={{ $('Prepare Media Job Payloads').first().json.post_id }}",
             "title": "={{ $('Prepare Media Job Payloads').first().json.title }}",
             "video_model": "={{ $('Prepare Media Job Payloads').first().json.video_model }}",
-            "status": "={{ 'INCIDENT: ' + $json.asset_type + ' ' + $json.status }}",
-            "video_task_id": "={{ $json.task_id }}",
-            "source_url": "={{ $json.recovery_url }}",
-            "hook_caption": "={{ $json.note + ' | safe_to_retry=' + $json.safe_to_retry }}"
+            "status": "={{ 'INCIDENT: ' + ($json.asset_type || 'media') + ' ' + ($json.status || 'unverified') }}",
+            "video_task_id": "={{ $json.task_id || '' }}",
+            "source_url": "={{ $json.recovery_url || '' }}",
+            "hook_caption": "={{ ($json.note || '') + ' | safe_to_retry=' + String($json.safe_to_retry) }}"
           },
           "matchingColumns": [],
           "schema": []
@@ -1292,17 +1282,6 @@
       "main": [
         [
           {
-            "node": "Fetch Reddit Hot Posts",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Fetch Reddit Hot Posts": {
-      "main": [
-        [
-          {
             "node": "Read Published Topic History",
             "type": "main",
             "index": 0
@@ -1311,6 +1290,17 @@
       ]
     },
     "Read Published Topic History": {
+      "main": [
+        [
+          {
+            "node": "Fetch Trending RSS Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Trending RSS Feed": {
       "main": [
         [
           {
@@ -1498,6 +1488,11 @@
             "node": "Log Incident to Sheets",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Send Telegram Billing Alert",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1633,6 +1628,11 @@
             "node": "Log Incident to Sheets",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Send Telegram Billing Alert",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1686,17 +1686,6 @@
         [
           {
             "node": "Send Telegram Delivery Card",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Log Incident to Sheets": {
-      "main": [
-        [
-          {
-            "node": "Send Telegram Billing Alert",
             "type": "main",
             "index": 0
           }
