@@ -1,0 +1,1733 @@
+{
+  "name": "Daily Reddit Trend to 30s Faceless Shorts Factory with Telegram Approval (Cloud-Native)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily Reddit Trend to 30s Faceless Shorts Factory\n\n### How it works\n\n1. Fetches hot Reddit posts daily and skips IDs already logged in Google Sheets.\n2. Checks live USD rates on lxmone.xyz and drafts a viral 30s script via `gpt-6.2-sol`.\n3. Sends a Telegram approval prompt with script preview and live USD cost before spending.\n4. Renders a 30s video, 9:16 `seedream-5.5` cover, and `seed-tts-3.0` MP3 voice in parallel.\n5. Uploads assets to Google Drive, updates Sheets, and sends a Telegram delivery card.\n\n### Setup steps\n\n- [ ] Add Generic **Header Auth** (`Authorization: Bearer KEY`) from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (USDT/USDC from $2).\n- [ ] Connect Google Sheets (`Shorts_Ledger`), Google Drive, and Telegram Bot credentials.\n- [ ] Set subreddit, Sheet ID, Drive Folder ID, and Telegram Chat ID in `Set Channel Config`.\n- [ ] Test once (~$0.23 on `minimax-h3-30s`) before activating the daily schedule.\n\n### Customization\n\n- Switch `video_model` to `seedance-2.6-flash-t` (~$0.87), `wan3.0-fixed` (~$1.31), or `seedance-2.6-t` (~$1.53).\n- Self-hosted users can install `n8n-nodes-lxmone`; compare models in the [Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator).",
+        "width": 480,
+        "height": 912
+      },
+      "id": "177e2406-2789-5d54-9ca7-4ad56ad91b4d",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Discover daily trending topics\n\nRuns daily on schedule, loads channel settings, pulls hot Reddit posts, and reads published topic history from Google Sheets.",
+        "width": 912,
+        "height": 320,
+        "color": 7
+      },
+      "id": "d1c16d33-4c85-5755-b3d2-42e6abb11a98",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Deduplicate and score virality\n\nFilters out previously covered post IDs, checks live USD catalog pricing on lxmone.xyz, and drafts a viral 30s script.",
+        "width": 912,
+        "height": 320,
+        "color": 7
+      },
+      "id": "2c5099de-25b9-5996-84d1-918addea2632",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Gate quality and human approval\n\nBuilds model payloads with live USD estimates, enforces a minimum virality score, and asks for Telegram approval before spending.",
+        "width": 912,
+        "height": 320,
+        "color": 7
+      },
+      "id": "d3f1a146-8829-575a-b9eb-2f9c7209fe50",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Render 30s video with safe polling\n\nSubmits one idempotent 30s video job, polls safely with 429/409 backoff and attempt limits, downloads the MP4, and archives to Drive.",
+        "width": 1888,
+        "height": 336,
+        "color": 7
+      },
+      "id": "9f85393c-8fcf-5a14-9651-229309d33773",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3264,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Generate vertical cover thumbnail\n\nGenerates a matching 9:16 cover image via seedream-5.5 in parallel, downloads the asset, and archives it to Google Drive.",
+        "width": 736,
+        "height": 320,
+        "color": 7
+      },
+      "id": "7654e661-5490-59cd-ac8f-72a566890e4c",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3264,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Synthesize MP3 narration track\n\nSynthesizes a 30s MP3 narration via seed-tts-3.0 with bounded async polling and uploads the audio track to Google Drive.",
+        "width": 1888,
+        "height": 336,
+        "color": 7
+      },
+      "id": "5f1f42e6-2b7c-5c6a-899d-62f2f4634e30",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3264,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Archive ledger and notify team\n\nMerges all three Drive assets, writes the Google Sheets content calendar, delivers a Telegram card, and alerts on billing incidents.",
+        "width": 912,
+        "height": 624,
+        "color": 7
+      },
+      "id": "409bc792-e4e5-50cd-912f-fb576aa91ef9",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5360,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "c3cbf413-1005-56f0-8677-09ca40464b20",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-sub",
+              "name": "subreddit",
+              "value": "todayilearned",
+              "type": "string"
+            },
+            {
+              "id": "cfg-style",
+              "name": "visual_style",
+              "value": "Cinematic Documentary",
+              "type": "string"
+            },
+            {
+              "id": "cfg-model",
+              "name": "video_model",
+              "value": "minimax-h3-30s",
+              "type": "string"
+            },
+            {
+              "id": "cfg-ar",
+              "name": "aspect_ratio",
+              "value": "9:16",
+              "type": "string"
+            },
+            {
+              "id": "cfg-minscore",
+              "name": "min_viral_score",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "cfg-voice",
+              "name": "tts_voice_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "cfg-sheet",
+              "name": "google_sheet_id",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-drive",
+              "name": "google_drive_folder_id",
+              "value": "YOUR_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-tg",
+              "name": "telegram_chat_id",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "ea0735a5-355f-589d-9420-738caee7b296",
+      "name": "Set Channel Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://www.reddit.com/r/' + $json.subreddit + '/hot.json?limit=15' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-shorts-factory/1.0"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "d05df478-62bb-5792-b6ee-d07c1a5b43d7",
+      "name": "Fetch Reddit Hot Posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Channel Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Shorts_Ledger"
+        },
+        "options": {}
+      },
+      "id": "0dda54d6-fc80-5744-93ac-6fd98c46cd7c",
+      "name": "Read Published Topic History",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        160
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const redditResp = $('Fetch Reddit Hot Posts').first().json || {};\nconst children = Array.isArray(redditResp?.data?.children) ? redditResp.data.children : [];\nconst historyItems = $input.all() || [];\n\nconst seenIds = new Set();\nfor (const item of historyItems) {\n  const pid = String(item?.json?.post_id || item?.json?.PostID || '').trim();\n  if (pid) seenIds.add(pid);\n}\n\nconst candidates = children\n  .map((c) => c?.data)\n  .filter((p) => {\n    if (!p || !p.id || !p.title) return false;\n    if (p.stickied || p.over_18 || p.removed_by_category) return false;\n    if (seenIds.has(String(p.id).trim())) return false;\n    return true;\n  })\n  .sort((a, b) => Number(b.ups || 0) - Number(a.ups || 0));\n\nif (candidates.length === 0) {\n  return [{ json: { found: false, reason: 'No unseen trending Reddit topics available today.' } }];\n}\n\nconst top = candidates[0];\nconst permalink = top.permalink ? 'https://www.reddit.com' + top.permalink : (top.url || '');\nreturn [{\n  json: {\n    found: true,\n    post_id: String(top.id).trim(),\n    subreddit: String(top.subreddit || $('Set Channel Config').first().json.subreddit || 'todayilearned'),\n    topic_title: String(top.title).trim(),\n    selftext: String(top.selftext || '').slice(0, 1200).trim(),\n    upvotes: Number(top.ups || 0),\n    source_url: permalink,\n  }\n}];"
+      },
+      "id": "bbfd74c1-d8fe-5852-ab4b-ea96f1f319f1",
+      "name": "Pick Top Unseen Topic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-found",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ea113956-96bf-56ce-b4b0-6ad73cb0c5fa",
+      "name": "Check Unseen Topic Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://lxmone.xyz/api/v1/docs/model-catalog?lang=en",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "72c5b50b-e4e8-5154-8ea4-966c11229b5e",
+      "name": "Fetch Live USD Model Catalog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6.2-sol',\n  temperature: 0.7,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are an expert faceless vertical shorts producer. Return ONLY valid JSON with keys: viral_score (integer 1-10), viral_reason (1 short sentence), title (<=65 chars), hook_caption (1 punchy sentence), narration_script (75-85 words paced for 28 seconds), video_prompt_h3_30s (EXACTLY two 15s visual segments separated by a standalone line containing only --- describing positive raw camera footage with zero text/subtitles phrases), video_prompt_standard (30s continuous cinematic prompt), cover_prompt (9:16 bold editorial thumbnail scene with clean composition), hashtags (array of 5 strings).'\n    },\n    {\n      role: 'user',\n      content: 'Subreddit: r/' + $('Pick Top Unseen Topic').first().json.subreddit + '\\nUpvotes: ' + $('Pick Top Unseen Topic').first().json.upvotes + '\\nTopic: ' + $('Pick Top Unseen Topic').first().json.topic_title + '\\nContext: ' + $('Pick Top Unseen Topic').first().json.selftext + '\\nVisual Style: ' + $('Set Channel Config').first().json.visual_style\n    }\n  ]\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "6c20c12c-7dc4-51ec-90bc-71c362c30bc6",
+      "name": "Score Virality and Draft Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1808,
+        160
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LXMONE_HEADER_AUTH",
+          "name": "lxmone.xyz Bearer Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const cfg = $('Set Channel Config').first().json;\nconst topic = $('Pick Top Unseen Topic').first().json;\nconst catalogBody = $('Fetch Live USD Model Catalog').first().json || {};\nconst rawModels = Array.isArray(catalogBody?.data?.models) ? catalogBody.data.models : [];\n\nconst liveAsciiModels = rawModels.filter(\n  (m) => m && m.available === true && typeof m.name === 'string' && /^[\\x20-\\x7E]+$/.test(m.name)\n);\n\nconst findPriceUsd = (modelName, fallback) => {\n  const hit = liveAsciiModels.find((m) => m.name === modelName);\n  const p = hit?.pricing_usd || {};\n  const val = p.per_request_usd ?? p.from_usd;\n  return typeof val === 'number' && Number.isFinite(val) ? val : fallback;\n};\n\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet plan;\ntry {\n  plan = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse LLM JSON script: ' + err.message);\n}\n\nconst videoModel = String(cfg.video_model || 'minimax-h3-30s').trim();\nconst aspectRatio = String(cfg.aspect_ratio || '9:16').trim();\nconst ttsVoiceId = String(cfg.tts_voice_id || '').trim();\n\nconst videoFallbackMap = {\n  'minimax-h3-30s': 0.1323,\n  'seedance-2.6-flash-t': 0.7721,\n  'wan3.0-fixed': 1.2132,\n  'seedance-2.6-t': 1.4339,\n};\n\nconst videoUsd = findPriceUsd(videoModel, videoFallbackMap[videoModel] ?? 0.1323);\nconst coverUsd = findPriceUsd('seedream-5.5', 0.0264);\nconst ttsRatePer1k = findPriceUsd('seed-tts-3.0', 0.0662);\n\nconst narration = String(plan.narration_script || '').trim();\nconst ttsUnits = Math.max(1, Math.ceil(narration.length / 1000));\nconst ttsUsd = Math.round(ttsRatePer1k * ttsUnits * 10000) / 10000;\nconst llmUsd = 0.001;\nconst totalUsd = Math.round((videoUsd + coverUsd + ttsUsd + llmUsd) * 10000) / 10000;\n\nconst h3Prompt = String(plan.video_prompt_h3_30s || plan.video_prompt_standard || '').trim();\nconst standardPrompt = String(plan.video_prompt_standard || h3Prompt.replace(/\\n---\\n/g, ' ')).trim();\n\nlet videoPayload;\nif (videoModel === 'wan3.0-fixed') {\n  videoPayload = {\n    model: 'wan3.0-fixed',\n    prompt: standardPrompt,\n    duration: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n    generate_audio: true,\n  };\n} else if (videoModel === 'seedance-2.6-t') {\n  videoPayload = {\n    model: 'seedance-2.6-t',\n    prompt: standardPrompt,\n    seconds: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n    generate_audio: true,\n  };\n} else if (videoModel === 'seedance-2.6-flash-t') {\n  videoPayload = {\n    model: 'seedance-2.6-flash-t',\n    prompt: standardPrompt,\n    seconds: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n  };\n} else {\n  videoPayload = {\n    model: 'minimax-h3-30s',\n    prompt: h3Prompt,\n    seconds: 30,\n    aspect_ratio: aspectRatio,\n    resolution: '720p',\n  };\n}\n\nconst coverPayload = {\n  model: 'seedream-5.5',\n  prompt: String(plan.cover_prompt || ('Dramatic vertical documentary poster for ' + (plan.title || topic.topic_title))).trim(),\n  size: '9:16',\n  n: 1,\n};\n\nconst ttsPayload = {\n  model: 'seed-tts-3.0',\n  prompt: narration,\n};\nif (ttsVoiceId) {\n  ttsPayload.voice_id = ttsVoiceId;\n}\n\nconst safeSlugBase = String(plan.title || topic.topic_title || topic.post_id)\n  .toLowerCase()\n  .replace(/[^a-z0-9]+/g, '-')\n  .replace(/^-+|-+$/g, '')\n  .slice(0, 40) || 'short';\nconst slug = safeSlugBase + '-' + topic.post_id;\n\nreturn {\n  json: {\n    post_id: topic.post_id,\n    subreddit: topic.subreddit,\n    source_url: topic.source_url,\n    upvotes: topic.upvotes,\n    slug,\n    idempotency_key: 'shorts-' + topic.post_id + '-' + $execution.id,\n    viral_score: Number(plan.viral_score || 0),\n    viral_reason: String(plan.viral_reason || ''),\n    title: String(plan.title || topic.topic_title),\n    hook_caption: String(plan.hook_caption || ''),\n    narration_script: narration,\n    hashtags: Array.isArray(plan.hashtags) ? plan.hashtags : ['#shorts'],\n    video_model: videoModel,\n    estimated_video_usd: videoUsd,\n    estimated_cover_usd: coverUsd,\n    estimated_tts_usd: ttsUsd,\n    estimated_llm_usd: llmUsd,\n    estimated_total_usd: totalUsd,\n    video_payload: videoPayload,\n    cover_payload: coverPayload,\n    tts_payload: ttsPayload,\n  },\n};"
+      },
+      "id": "4fc7b58b-7838-519b-a29a-ae1fdf57d0e2",
+      "name": "Prepare Media Job Payloads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2176,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-viral",
+              "leftValue": "={{ $json.viral_score }}",
+              "rightValue": "={{ $('Set Channel Config').first().json.min_viral_score }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5b514ccc-deba-5f47-bf97-97e09c38c1f0",
+      "name": "Check Viral Score Threshold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2416,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $('Set Channel Config').first().json.telegram_chat_id }}",
+        "message": "={{ 'New Viral Short Ready for Render\\n\\n' + 'Title: ' + $json.title + '\\n' + 'Source: r/' + $json.subreddit + ' (' + $json.upvotes + ' upvotes)\\n' + 'Viral Score: ' + $json.viral_score + '/10 — ' + $json.viral_reason + '\\n\\n' + 'Hook: ' + $json.hook_caption + '\\n\\n' + 'Script Preview: ' + $json.narration_script + '\\n\\n' + 'Video Engine: ' + $json.video_model + '\\n' + 'Estimated Live Cost: $' + $json.estimated_total_usd + ' USD' + ' (Video $' + $json.estimated_video_usd + ' + Cover $' + $json.estimated_cover_usd + ' + Voice $' + $json.estimated_tts_usd + ')' }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve and Render",
+            "disapproveLabel": "Skip Topic"
+          }
+        },
+        "options": {}
+      },
+      "id": "184f579e-3853-539b-ae49-e4ee386dce67",
+      "name": "Request Telegram Render Approval",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2656,
+        160
+      ],
+      "webhookId": "71dba275-0083-5e6d-8273-46daaf145724",
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-approved",
+              "leftValue": "={{ Boolean($json.data?.approved ?? $json.approved) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "da43cb01-4aa4-5d37-9e3b-7e770e04d452",
+      "name": "Check Creator Approval",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2896,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/videos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $('Prepare Media Job Payloads').first().json.idempotency_key }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Prepare Media Job Payloads').first().json.video_payload) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "cbca184d-7db8-5acf-99d4-b944e84b9b1c",
+      "name": "Submit 30s Video Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3312,
+        -320
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LXMONE_HEADER_AUTH",
+          "name": "lxmone.xyz Bearer Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "vp-id",
+              "name": "task_id",
+              "value": "={{ $json.id || $json.task_id || $json.request_id || $json.data?.id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "vp-att",
+              "name": "attempt",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "vp-max",
+              "name": "max_attempts",
+              "value": 24,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "c62fc07f-0036-51f8-816b-fb28fcee06d1",
+      "name": "Init Video Poll Counter",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3552,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "id": "201efc55-4556-5931-84e3-1bd2b4591081",
+      "name": "Wait 15s for Video Render",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3792,
+        -320
+      ],
+      "webhookId": "3429c92f-26ae-5a98-bb85-2b18a270fc6a"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://lxmone.xyz/v1/videos/' + $json.task_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "c97c8c3e-e2fa-5d23-9e34-99d6ebc89456",
+      "name": "Poll Video Task Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4032,
+        -320
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LXMONE_HEADER_AUTH",
+          "name": "lxmone.xyz Bearer Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const prev = $('Wait 15s for Video Render').item.json || {};\nconst taskId = String(prev.task_id || '').trim();\nconst attempt = Number(prev.attempt || 0) + 1;\nconst maxAttempts = Number(prev.max_attempts || 24);\nconst statusCode = Number($json.statusCode ?? 200);\nconst rawBody = $json.body ?? $json;\nconst body = typeof rawBody === 'string' ? (() => { try { return JSON.parse(rawBody); } catch { return {}; } })() : (rawBody || {});\nconst recoveryUrl = 'https://lxmone.xyz/v1/videos/' + taskId;\n\nif (statusCode === 429 || statusCode === 409) {\n  if (attempt >= maxAttempts) {\n    return {\n      json: {\n        asset_type: 'video',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'timeout',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'Polling hit rate-limit cap. Check recovery_url before starting a new billable job.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'rate_limited_backoff',\n      route: 'pending',\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (statusCode < 200 || statusCode >= 300) {\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'unverified',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Unexpected HTTP ' + statusCode + ' during status check. Inspect task via recovery_url; do not auto-retry.',\n    },\n  };\n}\n\nconst taskStatus = String(body.status || body.data?.status || '').toLowerCase();\nconst meta = body.metadata || body.data?.metadata || {};\nconst mediaUrl = String(meta.direct_url || body.video_url || body.url || body.data?.video_url || '').trim();\n\nif (taskStatus === 'completed' || taskStatus === 'succeeded') {\n  if (!mediaUrl) {\n    return {\n      json: {\n        asset_type: 'video',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'unverified',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'Video completed without a direct download URL. Fetch ' + recoveryUrl + '/content manually.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'completed',\n      route: 'completed',\n      media_url: mediaUrl,\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (taskStatus === 'failed' || taskStatus === 'unverified') {\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: taskStatus,\n      route: 'incident',\n      safe_to_retry: taskStatus === 'failed',\n      recovery_url: recoveryUrl,\n      note: taskStatus === 'failed'\n        ? 'Upstream video render failed (auto-refunded on lxmone.xyz).'\n        : 'Video ended in unverified state. Check lxmone.xyz dashboard before resubmitting.',\n    },\n  };\n}\n\nif (attempt >= maxAttempts) {\n  return {\n    json: {\n      asset_type: 'video',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'timeout',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Exceeded max video poll attempts. Inspect recovery_url later without double-submitting.',\n    },\n  };\n}\n\nreturn {\n  json: {\n    asset_type: 'video',\n    task_id: taskId,\n    attempt,\n    max_attempts: maxAttempts,\n    status: taskStatus || 'processing',\n    route: 'pending',\n    recovery_url: recoveryUrl,\n  },\n};"
+      },
+      "id": "a2b89cd5-b371-5ed8-8b4e-00f0ca2eb65d",
+      "name": "Evaluate Video Poll State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4272,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "vid-completed",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "completed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "vid-pending",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "pending",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pending"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "vid-incident",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "incident",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "incident"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ed275728-8381-59b5-92cf-217b7422772d",
+      "name": "Route Video Poll State",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4512,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.media_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          },
+          "timeout": 180000
+        }
+      },
+      "id": "a488e5a9-2859-5c3d-aadf-be24559dab25",
+      "name": "Download Video MP4",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4768,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "video",
+        "name": "={{ $('Prepare Media Job Payloads').first().json.slug + '.mp4' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Channel Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "07710d08-438d-58ce-b24a-923372c0a60a",
+      "name": "Upload Video to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5008,
+        -320
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/images/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Prepare Media Job Payloads').first().json.cover_payload) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "f6b0e914-81bf-562d-aa31-b9337be2b990",
+      "name": "Generate Vertical Cover Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3312,
+        160
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LXMONE_HEADER_AUTH",
+          "name": "lxmone.xyz Bearer Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.data?.[0]?.url || $json.url || '' }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "thumbnail"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "7250c6b2-2b4e-5437-8551-0b1483f8404e",
+      "name": "Download Cover Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3584,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "thumbnail",
+        "name": "={{ $('Prepare Media Job Payloads').first().json.slug + '-cover.png' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Channel Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "dfdc4208-eff6-5def-aca4-12b1c6291ce2",
+      "name": "Upload Cover to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3856,
+        160
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/audio/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Prepare Media Job Payloads').first().json.tts_payload) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "c9ec97bb-b976-573e-8f61-daef9a4bf78c",
+      "name": "Submit Voiceover TTS Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3312,
+        640
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LXMONE_HEADER_AUTH",
+          "name": "lxmone.xyz Bearer Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ap-id",
+              "name": "task_id",
+              "value": "={{ $json.id || $json.task_id || $json.request_id || $json.data?.id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ap-att",
+              "name": "attempt",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "ap-max",
+              "name": "max_attempts",
+              "value": 20,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "d469796a-6e41-52a8-a3ff-a39996abc57c",
+      "name": "Init Voice Poll Counter",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3552,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 6,
+        "unit": "seconds"
+      },
+      "id": "cdb06278-30d5-52e1-9f9c-9a54fa1e09bc",
+      "name": "Wait 6s for Voice Render",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3792,
+        640
+      ],
+      "webhookId": "08ae2731-659a-5970-a777-3fa0a6d5051a"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'https://lxmone.xyz/v1/audio/tasks/' + $json.task_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "id": "9e0096cd-9197-5ba3-ba84-5547149e88e1",
+      "name": "Poll Voice Task Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4032,
+        640
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "LXMONE_HEADER_AUTH",
+          "name": "lxmone.xyz Bearer Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const prev = $('Wait 6s for Voice Render').item.json || {};\nconst taskId = String(prev.task_id || '').trim();\nconst attempt = Number(prev.attempt || 0) + 1;\nconst maxAttempts = Number(prev.max_attempts || 20);\nconst statusCode = Number($json.statusCode ?? 200);\nconst rawBody = $json.body ?? $json;\nconst body = typeof rawBody === 'string' ? (() => { try { return JSON.parse(rawBody); } catch { return {}; } })() : (rawBody || {});\nconst recoveryUrl = 'https://lxmone.xyz/v1/audio/tasks/' + taskId;\n\nif (statusCode === 429 || statusCode === 409) {\n  if (attempt >= maxAttempts) {\n    return {\n      json: {\n        asset_type: 'voiceover',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'timeout',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'TTS polling hit rate-limit cap. Inspect recovery_url before retrying.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'rate_limited_backoff',\n      route: 'pending',\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (statusCode < 200 || statusCode >= 300) {\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'unverified',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Unexpected HTTP ' + statusCode + ' while polling voiceover task.',\n    },\n  };\n}\n\nconst taskStatus = String(body.status || body.data?.status || '').toLowerCase();\nconst meta = body.metadata || body.data?.metadata || {};\nconst mediaUrl = String(meta.direct_url || body.audio_url || body.url || body.data?.audio_url || '').trim();\n\nif (taskStatus === 'completed' || taskStatus === 'succeeded') {\n  if (!mediaUrl) {\n    return {\n      json: {\n        asset_type: 'voiceover',\n        task_id: taskId,\n        attempt,\n        max_attempts: maxAttempts,\n        status: 'unverified',\n        route: 'incident',\n        safe_to_retry: false,\n        recovery_url: recoveryUrl,\n        note: 'Voiceover completed without an audio download URL.',\n      },\n    };\n  }\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'completed',\n      route: 'completed',\n      media_url: mediaUrl,\n      recovery_url: recoveryUrl,\n    },\n  };\n}\n\nif (taskStatus === 'failed' || taskStatus === 'unverified') {\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: taskStatus,\n      route: 'incident',\n      safe_to_retry: taskStatus === 'failed',\n      recovery_url: recoveryUrl,\n      note: 'Voiceover synthesis ended with status: ' + taskStatus,\n    },\n  };\n}\n\nif (attempt >= maxAttempts) {\n  return {\n    json: {\n      asset_type: 'voiceover',\n      task_id: taskId,\n      attempt,\n      max_attempts: maxAttempts,\n      status: 'timeout',\n      route: 'incident',\n      safe_to_retry: false,\n      recovery_url: recoveryUrl,\n      note: 'Exceeded max voiceover poll attempts. Inspect recovery_url without double-submitting.',\n    },\n  };\n}\n\nreturn {\n  json: {\n    asset_type: 'voiceover',\n    task_id: taskId,\n    attempt,\n    max_attempts: maxAttempts,\n    status: taskStatus || 'processing',\n    route: 'pending',\n    recovery_url: recoveryUrl,\n  },\n};"
+      },
+      "id": "1e90b74e-9614-5589-ba6f-c233448e7f72",
+      "name": "Evaluate Voice Poll State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4272,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "aud-completed",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "completed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "aud-pending",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "pending",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pending"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "aud-incident",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "incident",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "incident"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "09badbec-a71c-5fe2-bc49-52bb70d81df6",
+      "name": "Route Voice Poll State",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4512,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.media_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "voiceover"
+            }
+          },
+          "timeout": 90000
+        }
+      },
+      "id": "dad110c0-be64-5048-911a-bb26ee69e733",
+      "name": "Download Voiceover MP3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4768,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "voiceover",
+        "name": "={{ $('Prepare Media Job Payloads').first().json.slug + '-voice.mp3' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Channel Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "540e1ffd-8428-5ca2-82c2-a65202cb365f",
+      "name": "Upload Voiceover to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5008,
+        640
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "0a3934a5-c845-509a-aa8d-f220db3cb7e3",
+      "name": "Merge Production Assets",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        5408,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const plan = $('Prepare Media Job Payloads').first().json;\nconst videoState = $('Evaluate Video Poll State').first().json || {};\nconst voiceState = $('Evaluate Voice Poll State').first().json || {};\nconst items = $input.all().map((i) => i.json || {});\n\nconst findLink = (suffix, fallbackIdx) => {\n  const matched = items.find((f) => String(f.name || '').endsWith(suffix)) || items[fallbackIdx] || {};\n  return matched.webViewLink || (matched.id ? 'https://drive.google.com/file/d/' + matched.id + '/view' : '');\n};\n\nconst videoDriveUrl = findLink('.mp4', 0);\nconst coverDriveUrl = findLink('-cover.png', 1);\nconst voiceDriveUrl = findLink('-voice.mp3', 2);\nconst hashtagsText = Array.isArray(plan.hashtags) ? plan.hashtags.join(' ') : '#shorts';\nconst slug = plan.slug || 'short';\n\nconst ffmpegCmd = `ffmpeg -i ${slug}.mp4 -i ${slug}-voice.mp3 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -shortest ${slug}-final.mp4`;\n\nreturn [{\n  json: {\n    date: new Date().toISOString().slice(0, 10),\n    post_id: plan.post_id,\n    subreddit: plan.subreddit,\n    source_url: plan.source_url,\n    title: plan.title,\n    hook_caption: plan.hook_caption,\n    hashtags: hashtagsText,\n    viral_score: plan.viral_score,\n    video_model: plan.video_model,\n    video_task_id: videoState.task_id || '',\n    voice_task_id: voiceState.task_id || '',\n    video_drive_url: videoDriveUrl,\n    cover_drive_url: coverDriveUrl,\n    voice_drive_url: voiceDriveUrl,\n    usd_video: plan.estimated_video_usd,\n    usd_cover: plan.estimated_cover_usd,\n    usd_voice: plan.estimated_tts_usd,\n    usd_total: plan.estimated_total_usd,\n    ffmpeg_mux_command: ffmpegCmd,\n    status: 'Ready to Publish',\n  },\n}];"
+      },
+      "id": "59c2a845-9327-5a3f-b334-0cc83ee90cc8",
+      "name": "Compile Shorts Delivery Pack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5648,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Channel Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Shorts_Ledger"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "e1b03c76-cb3c-535b-8d40-aa5f286ea53c",
+      "name": "Append Short to Content Calendar",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5888,
+        64
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Channel Config').first().json.telegram_chat_id }}",
+        "text": "={{ '30s Faceless Short Ready to Publish\\n\\n' + 'Title: ' + $('Compile Shorts Delivery Pack').first().json.title + '\\n' + 'Hook: ' + $('Compile Shorts Delivery Pack').first().json.hook_caption + '\\n' + 'Hashtags: ' + $('Compile Shorts Delivery Pack').first().json.hashtags + '\\n\\n' + 'Video MP4: ' + $('Compile Shorts Delivery Pack').first().json.video_drive_url + '\\n' + 'Cover 9:16: ' + $('Compile Shorts Delivery Pack').first().json.cover_drive_url + '\\n' + 'Voiceover MP3: ' + $('Compile Shorts Delivery Pack').first().json.voice_drive_url + '\\n\\n' + 'Model: ' + $('Compile Shorts Delivery Pack').first().json.video_model + ' | Spend: $' + $('Compile Shorts Delivery Pack').first().json.usd_total + ' USD\\n\\n' + 'FFmpeg Mux:\\n' + $('Compile Shorts Delivery Pack').first().json.ffmpeg_mux_command }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "5281ccbf-2b26-57f2-85b7-18ca5147236c",
+      "name": "Send Telegram Delivery Card",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6128,
+        64
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Channel Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Shorts_Ledger"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $now.toISO().slice(0, 10) }}",
+            "post_id": "={{ $('Prepare Media Job Payloads').first().json.post_id }}",
+            "title": "={{ $('Prepare Media Job Payloads').first().json.title }}",
+            "video_model": "={{ $('Prepare Media Job Payloads').first().json.video_model }}",
+            "status": "={{ 'INCIDENT: ' + $json.asset_type + ' ' + $json.status }}",
+            "video_task_id": "={{ $json.task_id }}",
+            "source_url": "={{ $json.recovery_url }}",
+            "hook_caption": "={{ $json.note + ' | safe_to_retry=' + $json.safe_to_retry }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "fe17987e-8d85-5c7f-8a2b-94e954c79622",
+      "name": "Log Incident to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5648,
+        368
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Channel Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'Billing Guard Alert — Auto-Retry Halted\\n\\n' + 'Asset: ' + ($json.asset_type || 'media') + '\\n' + 'Status: ' + ($json.status || 'unverified') + '\\n' + 'Task ID: ' + ($json.task_id || 'unknown') + '\\n' + 'Recovery GET URL: ' + ($json.recovery_url || '') + '\\n' + 'Safe to Retry: ' + String($json.safe_to_retry) + '\\n' + 'Note: ' + ($json.note || 'Inspect task status before resubmitting.') }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "28812da9-4731-5de8-9936-0f3046ab0b1a",
+      "name": "Send Telegram Billing Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5888,
+        368
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Channel Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Channel Config": {
+      "main": [
+        [
+          {
+            "node": "Fetch Reddit Hot Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Reddit Hot Posts": {
+      "main": [
+        [
+          {
+            "node": "Read Published Topic History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Published Topic History": {
+      "main": [
+        [
+          {
+            "node": "Pick Top Unseen Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Top Unseen Topic": {
+      "main": [
+        [
+          {
+            "node": "Check Unseen Topic Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Unseen Topic Found": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live USD Model Catalog",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Fetch Live USD Model Catalog": {
+      "main": [
+        [
+          {
+            "node": "Score Virality and Draft Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score Virality and Draft Script": {
+      "main": [
+        [
+          {
+            "node": "Prepare Media Job Payloads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Media Job Payloads": {
+      "main": [
+        [
+          {
+            "node": "Check Viral Score Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Viral Score Threshold": {
+      "main": [
+        [
+          {
+            "node": "Request Telegram Render Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Request Telegram Render Approval": {
+      "main": [
+        [
+          {
+            "node": "Check Creator Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Creator Approval": {
+      "main": [
+        [
+          {
+            "node": "Submit 30s Video Job",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Generate Vertical Cover Image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Submit Voiceover TTS Job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Submit 30s Video Job": {
+      "main": [
+        [
+          {
+            "node": "Init Video Poll Counter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Init Video Poll Counter": {
+      "main": [
+        [
+          {
+            "node": "Wait 15s for Video Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15s for Video Render": {
+      "main": [
+        [
+          {
+            "node": "Poll Video Task Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Video Task Status": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Video Poll State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Video Poll State": {
+      "main": [
+        [
+          {
+            "node": "Route Video Poll State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Video Poll State": {
+      "main": [
+        [
+          {
+            "node": "Download Video MP4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 15s for Video Render",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Incident to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video MP4": {
+      "main": [
+        [
+          {
+            "node": "Upload Video to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Video to Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge Production Assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Vertical Cover Image": {
+      "main": [
+        [
+          {
+            "node": "Download Cover Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Cover Image": {
+      "main": [
+        [
+          {
+            "node": "Upload Cover to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Cover to Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge Production Assets",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Submit Voiceover TTS Job": {
+      "main": [
+        [
+          {
+            "node": "Init Voice Poll Counter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Init Voice Poll Counter": {
+      "main": [
+        [
+          {
+            "node": "Wait 6s for Voice Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 6s for Voice Render": {
+      "main": [
+        [
+          {
+            "node": "Poll Voice Task Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Voice Task Status": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Voice Poll State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Voice Poll State": {
+      "main": [
+        [
+          {
+            "node": "Route Voice Poll State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Voice Poll State": {
+      "main": [
+        [
+          {
+            "node": "Download Voiceover MP3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 6s for Voice Render",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Incident to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Voiceover MP3": {
+      "main": [
+        [
+          {
+            "node": "Upload Voiceover to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Voiceover to Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge Production Assets",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Production Assets": {
+      "main": [
+        [
+          {
+            "node": "Compile Shorts Delivery Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Shorts Delivery Pack": {
+      "main": [
+        [
+          {
+            "node": "Append Short to Content Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Short to Content Calendar": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Delivery Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Incident to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Billing Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "ai-video"
+    },
+    {
+      "name": "faceless-shorts"
+    },
+    {
+      "name": "lxmone"
+    },
+    {
+      "name": "cloud-native"
+    },
+    {
+      "name": "telegram-approval"
+    }
+  ]
+}
