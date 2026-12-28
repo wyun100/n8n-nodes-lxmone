@@ -130,6 +130,16 @@ npx tsc --noEmit
 npm test
 ```
 
+## Official `lxmone.xyz` Open-Source Ecosystem
+
+| Integration | Install / Live Listing | Source Repository |
+| --- | --- | --- |
+| **Dify Marketplace Plugin** | [Official Dify Marketplace](https://marketplace.dify.ai/plugin/wyun100/lxmone_video_api) | [wyun100/dify-plugin-lxmone](https://github.com/wyun100/dify-plugin-lxmone) |
+| **MCP Server & Agent Skill** | `npx -y lxmone-mcp-server` / `https://lxmone.xyz/mcp` | [wyun100/lxmone-mcp-server](https://github.com/wyun100/lxmone-mcp-server) |
+| **ComfyUI Custom Nodes + 4K Workflows** | `comfy node install comfyui-wanyou-api` · [Civitai](https://civitai.com/models/3096791) | [wyun100/ComfyUI-WanYou-API](https://github.com/wyun100/ComfyUI-WanYou-API) |
+| **Open WebUI Video & Image Tool** | [Open WebUI Community](https://openwebui.com/) | [wyun100/openwebui-lxmone-video](https://github.com/wyun100/openwebui-lxmone-video) |
+| **Seedance 2.6 Python / TS / cURL Examples** | Live Cost Calculator: [lxmone.xyz](https://lxmone.xyz/tools/ai-video-api-cost-calculator?utm_source=github) | [wyun100/seedance-2.6-api-examples](https://github.com/wyun100/seedance-2.6-api-examples) |
+
 ## License
 
 [MIT](LICENSE)
