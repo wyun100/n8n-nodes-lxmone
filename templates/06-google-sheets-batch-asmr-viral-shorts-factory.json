@@ -1,0 +1,1925 @@
+{
+  "name": "06 - Google Sheets Batch AI ASMR & Viral Sensory Shorts Factory (lxmone.xyz)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Google Sheets Batch AI ASMR & Viral Sensory Shorts Factory\n\n### How it works\n\n1. Triggers daily (or manually) and reads pending concepts from your `ASMR_Queue` Google Sheet.\n2. Picks up to `max_clips_per_run` pending rows, or auto-brainstorms one fresh non-duplicate ASMR concept with `gpt-6.2-sol` when empty.\n3. Queries live USD rates on lxmone.xyz, expands micro-foley prompts with deterministic `Idempotency-Key` values, enforces your USD budget cap, and requests Telegram approval before spending.\n4. Approved clips render sequentially with zero polling loops: `seedream-5.5` creates a 9:16 anchor frame, `minimax-h3-15s` renders a 15s native-audio short (~$0.115/short), and optional `seed-tts-3.0` adds whisper narration.\n5. A 3-way billing-safety router archives completed clips to Drive, updates Sheets, and notifies Telegram—isolating `unverified` or `failed` jobs without auto-retrying.\n\n### Setup\n\n- [ ] Install **`n8n-nodes-lxmone@0.1.4`** (**Verified on n8n Cloud & self-hosted** — search `lxmone.xyz` in the canvas or see [Community Nodes docs](https://docs.n8n.io/integrations/community-nodes/installation-and-management/)).\n- [ ] Add one `lxmone.xyz API` credential from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (1 key for LLM, image, video, and TTS; pay-as-you-go from $2).\n- [ ] Create sheet tab `ASMR_Queue` with headers: `row_id, concept_title, sensory_theme, status, video_model, task_id, idempotency_key, anchor_drive_url, video_drive_url, voice_drive_url, usd_cost, caption, hashtags, updated_at, notes`.\n- [ ] Connect Google Sheets, Google Drive, and Telegram, then update placeholders in `Set Workspace Config`.\n\n### Customization\n\n- Switch `video_model` in `Set Workspace Config` to `minimax-h3-15s` ($0.0882), `minimax-h3-30s` ($0.1323), `seedance-2.6-flash` ($0.0398/s+), `wan3.0-video` ($0.0332/s+), `pixverse-v7` ($0.0552/s+), or `seedance-2.6-flash-t` ($0.7721).\n- Toggle `include_narration` for optional `seed-tts-3.0` whispers, or estimate runs in the [Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator).",
+        "width": 528,
+        "height": 960
+      },
+      "id": "t6-sticky-overview",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Trigger & Workspace Config\n\nStarts daily or on demand and centralizes your Sheet, Drive, Telegram, model, and USD budget cap placeholders.",
+        "width": 496,
+        "height": 544,
+        "color": 7
+      },
+      "id": "t6-sticky-s1",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Queue Dedup & Auto-Ideation\n\nReads `ASMR_Queue`, filters pending rows, and auto-brainstorms one fresh non-duplicate sensory concept when the queue is empty.",
+        "width": 1472,
+        "height": 752,
+        "color": 7
+      },
+      "id": "t6-sticky-s2",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Live USD Pricing & ASMR Director\n\nFetches live USD rates via `lxmone.xyz`, expands micro-foley prompts with `gpt-6.2-sol`, and builds deterministic idempotency keys.",
+        "width": 1024,
+        "height": 416,
+        "color": 7
+      },
+      "id": "t6-sticky-s3",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2048,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Budget Guard & Telegram Approval\n\nEnforces `max_batch_budget_usd` and pauses for human Telegram approval showing live USD spend before rendering.",
+        "width": 1248,
+        "height": 672,
+        "color": 7
+      },
+      "id": "t6-sticky-s4",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Zero-Loop Render Engine\n\nRenders 9:16 anchor keyframes (`seedream-5.5`) and native-audio ASMR clips (`minimax-h3-15s`) sequentially with built-in auto-polling and zero retries.",
+        "width": 1024,
+        "height": 416,
+        "color": 7
+      },
+      "id": "t6-sticky-s5",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4448,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. 3-Way Billing Safety & Archival\n\nRoutes completed renders to Drive, Sheets, optional `seed-tts-3.0`, and Telegram; isolates `failed` and `unverified` jobs without auto-retrying.",
+        "width": 2176,
+        "height": 1088,
+        "color": 7
+      },
+      "id": "t6-sticky-s6",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5536,
+        -432
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Batch Run Summary\n\nSends one final Telegram summary once all approved clips in the current batch finish processing.",
+        "width": 560,
+        "height": 304,
+        "color": 7
+      },
+      "id": "t6-sticky-s7",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4448,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "t6-schedule-trigger",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        16
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "t6-manual-trigger",
+      "name": "Manual Run Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        16,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-sheet-id",
+              "name": "google_sheet_id",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-sheet-tab",
+              "name": "sheet_tab_name",
+              "value": "ASMR_Queue",
+              "type": "string"
+            },
+            {
+              "id": "cfg-drive-folder",
+              "name": "google_drive_folder_id",
+              "value": "YOUR_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-telegram-chat",
+              "name": "telegram_chat_id",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-video-model",
+              "name": "video_model",
+              "value": "minimax-h3-15s",
+              "type": "string"
+            },
+            {
+              "id": "cfg-duration",
+              "name": "duration_seconds",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "cfg-resolution",
+              "name": "resolution",
+              "value": "720p",
+              "type": "string"
+            },
+            {
+              "id": "cfg-aspect-ratio",
+              "name": "aspect_ratio",
+              "value": "9:16",
+              "type": "string"
+            },
+            {
+              "id": "cfg-max-clips",
+              "name": "max_clips_per_run",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max-budget",
+              "name": "max_batch_budget_usd",
+              "value": 1.5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-auto-brainstorm",
+              "name": "auto_brainstorm_if_empty",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-include-narration",
+              "name": "include_narration",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-tts-voice",
+              "name": "tts_voice_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "cfg-niche-theme",
+              "name": "niche_theme",
+              "value": "hyper-satisfying glass fruit slicing & neon kinetic ASMR",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t6-workspace-config",
+      "name": "Set Workspace Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set Workspace Config').first().json.sheet_tab_name }}"
+        },
+        "options": {}
+      },
+      "id": "t6-read-sheet",
+      "name": "Read ASMR Queue Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        576,
+        112
+      ],
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Set Workspace Config').first().json;\nconst rows = ($input.all() || []).map((item) => item.json || {});\nconst maxClips = Math.max(1, Math.min(10, Number(cfg.max_clips_per_run || 2)));\n\nconst existingTitles = [];\nconst seenTitles = new Set();\nconst pendingRows = [];\n\nconst makeSlug = (text) =>\n  String(text || 'asmr')\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '')\n    .slice(0, 32) || 'asmr';\n\nfor (let idx = 0; idx < rows.length; idx++) {\n  const row = rows[idx];\n  const title = String(row.concept_title || '').trim();\n  if (!title) continue;\n  const normalizedTitle = title.toLowerCase();\n  if (!seenTitles.has(normalizedTitle)) {\n    seenTitles.add(normalizedTitle);\n    existingTitles.push(title);\n  }\n  const status = String(row.status || '').trim().toLowerCase();\n  if (status === 'pending' && pendingRows.length < maxClips) {\n    const rowId = String(row.row_id || ('row-' + (idx + 2) + '-' + makeSlug(title).slice(0, 12))).trim();\n    pendingRows.push({\n      row_id: rowId,\n      concept_title: title,\n      sensory_theme: String(row.sensory_theme || cfg.niche_theme || '').trim(),\n      video_model: String(row.video_model || cfg.video_model || 'minimax-h3-15s').trim(),\n      source: 'sheet_queue',\n    });\n  }\n}\n\nreturn [{\n  json: {\n    has_pending: pendingRows.length > 0,\n    pending_count: pendingRows.length,\n    pending_rows: pendingRows,\n    existing_titles: existingTitles.slice(-60),\n    auto_brainstorm: Boolean(cfg.auto_brainstorm_if_empty),\n    niche_theme: String(cfg.niche_theme || 'hyper-satisfying glass fruit slicing & neon kinetic ASMR'),\n  },\n}];"
+      },
+      "id": "t6-select-dedup",
+      "name": "Select Pending Rows and Dedup",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t6-cond-pending",
+              "leftValue": "={{ $json.has_pending }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t6-if-pending",
+      "name": "Check Pending Queue Items",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1056,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t6-cond-brainstorm",
+              "leftValue": "={{ $json.auto_brainstorm }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t6-if-brainstorm",
+      "name": "Check Auto-Brainstorm Enabled",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1056,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lxmoneApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6.2-sol',\n  temperature: 0.9,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are a viral faceless ASMR and sensory shorts strategist. Return ONLY valid JSON with keys: concept_title (concise original title <= 60 chars), sensory_theme (specific tactile material, lighting, and sound focus), sound_hook (1 short sentence describing the opening 2-second micro-foley trigger). Invent a fresh concept that does NOT duplicate or closely imitate any previously used title.'\n    },\n    {\n      role: 'user',\n      content: 'Niche theme: ' + $json.niche_theme + '\\nAvoid repeating any of these previously covered titles: ' + JSON.stringify($json.existing_titles || [])\n    }\n  ]\n}) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "t6-llm-brainstorm",
+      "name": "Brainstorm Fresh ASMR Concept",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1296,
+        304
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const cfg = $('Set Workspace Config').first().json;\nconst raw = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet idea;\ntry {\n  idea = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse brainstormed ASMR concept JSON: ' + err.message);\n}\n\nconst title = String(idea.concept_title || 'Crystal Citrus Macro Slicing ASMR').trim();\nconst theme = String(idea.sensory_theme || cfg.niche_theme || 'glass fruit macro ASMR').trim();\nconst slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 16) || 'asmr';\nconst dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');\nconst rowId = 'asmr-' + dateStamp + '-' + slug;\n\nconst pendingRow = {\n  row_id: rowId,\n  concept_title: title,\n  sensory_theme: theme,\n  video_model: String(cfg.video_model || 'minimax-h3-15s').trim(),\n  source: 'auto_brainstorm',\n};\n\nreturn {\n  json: {\n    ...pendingRow,\n    status: 'pending',\n    updated_at: new Date().toISOString(),\n    notes: String(idea.sound_hook || 'Auto-brainstormed from empty queue'),\n    pending_row: pendingRow,\n  },\n};"
+      },
+      "id": "t6-parse-brainstorm",
+      "name": "Parse Brainstormed Queue Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set Workspace Config').first().json.sheet_tab_name }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $json.row_id }}",
+            "concept_title": "={{ $json.concept_title }}",
+            "sensory_theme": "={{ $json.sensory_theme }}",
+            "status": "pending",
+            "video_model": "={{ $json.video_model }}",
+            "updated_at": "={{ $json.updated_at }}",
+            "notes": "={{ $json.notes }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "t6-append-brainstorm",
+      "name": "Append Brainstormed Row to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1776,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "ASMR Queue Check: No pending rows found in Google Sheets and auto_brainstorm_if_empty is disabled. Add pending concepts to ASMR_Queue or enable auto-brainstorming in Set Workspace Config.",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t6-empty-queue-notice",
+      "name": "Send Empty Queue Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1296,
+        480
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "catalog",
+        "operation": "getPricing",
+        "additionalOptions": {
+          "purpose": "video"
+        }
+      },
+      "id": "t6-fetch-pricing",
+      "name": "Fetch Live Video Pricing",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        2112,
+        112
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Set Workspace Config').first().json;\nconst dedup = $('Select Pending Rows and Dedup').first().json;\nconst pricingResp = $input.first()?.json || $('Fetch Live Video Pricing').first()?.json || {};\nconst pricingModels = Array.isArray(pricingResp.models) ? pricingResp.models : [];\n\nconst pendingRows = dedup.has_pending\n  ? (dedup.pending_rows || [])\n  : [$('Parse Brainstormed Queue Row').first().json.pending_row];\n\nconst duration = Math.max(4, Math.min(30, Number(cfg.duration_seconds || 15)));\nconst resolution = String(cfg.resolution || '720p').trim();\nconst aspectRatio = String(cfg.aspect_ratio || '9:16').trim();\nconst includeNarration = Boolean(cfg.include_narration);\nconst ttsVoiceId = String(cfg.tts_voice_id || '').trim();\n\nconst flatFallback = {\n  'minimax-h3-15s': 0.0882,\n  'minimax-h3-30s': 0.1323,\n  'seedance-2.6-flash-t': 0.7721,\n};\nconst perSec720Fallback = {\n  'seedance-2.6-flash': 0.0486,\n  'wan3.0-video': 0.0573,\n  'pixverse-v7': 0.0773,\n};\n\nconst estimateVideoUsd = (modelName) => {\n  const entry = pricingModels.find((m) => m && m.model === modelName);\n  if (entry) {\n    if (typeof entry.per_request_usd === 'number' && entry.unit === 'per_request') {\n      return { usd: Number(entry.per_request_usd.toFixed(4)), summary: entry.summary || ('$' + entry.per_request_usd + ' flat') };\n    }\n    if (Array.isArray(entry.video_tiers_usd) && entry.video_tiers_usd.length > 0) {\n      const tier = entry.video_tiers_usd.find((t) => String(t.resolution).toLowerCase() === resolution.toLowerCase()) || entry.video_tiers_usd[0];\n      const rate = Number(tier.price_usd || entry.from_usd || 0.05);\n      return { usd: Number((rate * duration).toFixed(4)), summary: '$' + rate + '/s x ' + duration + 's (' + tier.resolution + ')' };\n    }\n    if (typeof entry.from_usd === 'number') {\n      return { usd: Number((entry.from_usd * duration).toFixed(4)), summary: entry.summary || ('from $' + entry.from_usd + '/s') };\n    }\n  }\n  if (flatFallback[modelName] !== undefined) {\n    return { usd: flatFallback[modelName], summary: '$' + flatFallback[modelName] + ' flat' };\n  }\n  const rate = perSec720Fallback[modelName] ?? 0.0486;\n  return { usd: Number((rate * duration).toFixed(4)), summary: '$' + rate + '/s x ' + duration + 's' };\n};\n\nconst imageUsd = 0.0264;\nconst ttsUsd = includeNarration ? 0.0662 : 0;\nconst llmUsd = 0.0005;\n\nreturn pendingRows.map((row) => {\n  const model = String(row.video_model || cfg.video_model || 'minimax-h3-15s').trim();\n  const effectiveDuration = model === 'minimax-h3-30s' ? 30 : duration;\n  const videoQuote = estimateVideoUsd(model);\n  const clipTotalUsd = Number((imageUsd + videoQuote.usd + ttsUsd + llmUsd).toFixed(4));\n  return {\n    json: {\n      row_id: row.row_id,\n      concept_title: row.concept_title,\n      sensory_theme: row.sensory_theme,\n      video_model: model,\n      duration_seconds: effectiveDuration,\n      resolution,\n      aspect_ratio: aspectRatio,\n      include_narration: includeNarration,\n      tts_voice_id: ttsVoiceId,\n      estimated_image_usd: imageUsd,\n      estimated_video_usd: videoQuote.usd,\n      video_price_summary: videoQuote.summary,\n      estimated_tts_usd: ttsUsd,\n      estimated_llm_usd: llmUsd,\n      estimated_clip_usd: clipTotalUsd,\n    },\n  };\n});"
+      },
+      "id": "t6-prepare-quotes",
+      "name": "Prepare Queue and Live USD Rates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2352,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lxmoneApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6.2-sol',\n  temperature: 0.75,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are an expert AI ASMR and sensory short-form director. Return ONLY valid JSON with keys: anchor_image_prompt (vertical 9:16 ultra-crisp macro photography frame, tactile specular lighting, clean raw studio composition), video_motion_audio_prompt (continuous hypnotic macro motion with explicit crisp ASMR micro-foley audio cues such as glass slicing, crystalline chimes, wet foam crackles, or rhythmic clicks; if video_model is minimax-h3-30s write exactly 2 smooth 15s sensory beats separated by a standalone line ---; describe positive raw camera footage only), narration_script (20-30 word soft whisper intro if narration is enabled), youtube_title (<= 65 chars), caption (2-line viral TikTok/Shorts caption), hashtags (array of 5 strings starting with #).'\n    },\n    {\n      role: 'user',\n      content: 'Concept Title: ' + $json.concept_title + '\\nSensory Theme: ' + $json.sensory_theme + '\\nVideo Model: ' + $json.video_model + '\\nDuration Seconds: ' + $json.duration_seconds + '\\nAspect Ratio: ' + $json.aspect_ratio\n    }\n  ]\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "t6-llm-director",
+      "name": "Direct ASMR Prompts and Metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2592,
+        112
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Set Workspace Config').first().json;\nconst quotedItems = $('Prepare Queue and Live USD Rates').all().map((i) => i.json);\nconst llmItems = $input.all().map((i) => i.json);\nconst maxBudgetUsd = Number(cfg.max_batch_budget_usd || 1.5);\n\nconst shortHash = (text) => {\n  let h = 2166136261;\n  const s = String(text || '');\n  for (let i = 0; i < s.length; i++) {\n    h ^= s.charCodeAt(i);\n    h = Math.imul(h, 16777619);\n  }\n  return (h >>> 0).toString(16).padStart(8, '0');\n};\n\nconst clips = quotedItems.map((base, idx) => {\n  const raw = llmItems[idx]?.choices?.[0]?.message?.content || '{}';\n  const cleaned = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n  let directed;\n  try {\n    directed = JSON.parse(cleaned);\n  } catch (err) {\n    throw new Error('Failed to parse ASMR director JSON for row ' + base.row_id + ': ' + err.message);\n  }\n  const slug = String(base.concept_title || base.row_id)\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '')\n    .slice(0, 32) || 'asmr-clip';\n  const safeRow = String(base.row_id).replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 24);\n  const idemKey = 'asmr-' + safeRow + '-' + shortHash(base.row_id + '|' + base.concept_title + '|' + base.video_model);\n\n  return {\n    ...base,\n    slug: slug + '-' + shortHash(base.row_id).slice(0, 6),\n    idempotency_key: idemKey,\n    anchor_image_prompt: String(directed.anchor_image_prompt || ('Vertical 9:16 macro studio shot of ' + base.concept_title)).trim(),\n    video_motion_audio_prompt: String(directed.video_motion_audio_prompt || ('Slow hypnotic macro camera movement with crisp tactile ASMR foley of ' + base.concept_title)).trim(),\n    narration_script: String(directed.narration_script || ('Close your eyes and listen closely to ' + base.concept_title + '.')).trim(),\n    youtube_title: String(directed.youtube_title || base.concept_title).trim(),\n    caption: String(directed.caption || base.concept_title).trim(),\n    hashtags: Array.isArray(directed.hashtags) ? directed.hashtags.join(' ') : '#asmr #oddlysatisfying #shorts',\n  };\n});\n\nconst batchEstimatedUsd = Number(clips.reduce((acc, c) => acc + Number(c.estimated_clip_usd || 0), 0).toFixed(4));\nconst withinBudget = batchEstimatedUsd <= maxBudgetUsd;\n\nconst summaryLines = clips.map(\n  (c, idx) =>\n    `${idx + 1}. ${c.youtube_title} [${c.row_id}]\\n   Model: ${c.video_model} (${c.duration_seconds}s) | Est: $${c.estimated_clip_usd} USD (${c.video_price_summary})`\n);\n\nreturn [{\n  json: {\n    batch_clip_count: clips.length,\n    batch_estimated_usd: batchEstimatedUsd,\n    max_batch_budget_usd: maxBudgetUsd,\n    within_budget: withinBudget,\n    approval_message:\n      `ASMR Shorts Batch Ready for Approval\\n\\n` +\n      `Clips Queued: ${clips.length}\\n` +\n      `Estimated Batch Spend: $${batchEstimatedUsd} USD (Cap: $${maxBudgetUsd} USD)\\n` +\n      `Anchor Image: seedream-5.5 ($0.0264/clip)\\n` +\n      `Optional Whisper TTS: ${cfg.include_narration ? 'seed-tts-3.0 ($0.0662/1K chars)' : 'Disabled (Native Video Audio)'}\\n\\n` +\n      summaryLines.join('\\n\\n'),\n    clips,\n  },\n}];"
+      },
+      "id": "t6-build-manifest",
+      "name": "Build Batch Manifest and Idempotency Keys",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2832,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t6-cond-budget",
+              "leftValue": "={{ $json.within_budget }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t6-budget-guard",
+      "name": "Enforce Max Batch Budget Guard",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3200,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "message": "={{ $json.approval_message }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve & Render Batch",
+            "disapproveLabel": "Skip Batch"
+          }
+        },
+        "options": {}
+      },
+      "id": "t6-telegram-approval",
+      "name": "Request Telegram Spend Approval",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3440,
+        112
+      ],
+      "webhookId": "a6f4c010-6001-4000-8000-000000000006",
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t6-cond-approved",
+              "leftValue": "={{ Boolean($json.data?.approved ?? $json.approved) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t6-check-approval",
+      "name": "Check Creator Approval",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3680,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const manifest = $('Build Batch Manifest and Idempotency Keys').first().json;\nconst clips = Array.isArray(manifest.clips) ? manifest.clips : [];\nreturn clips.map((clip) => ({ json: clip }));"
+      },
+      "id": "t6-split-approved",
+      "name": "Split Approved Clips",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3936,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'Budget Guard Halted Batch Render\\n\\nEstimated Batch Spend: $' + $json.batch_estimated_usd + ' USD exceeds max_batch_budget_usd ($' + $json.max_batch_budget_usd + ' USD).\\nZero media credits were spent. Lower max_clips_per_run or raise max_batch_budget_usd in Set Workspace Config.' }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t6-budget-alert",
+      "name": "Send Budget Cap Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3440,
+        352
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const manifest = $('Build Batch Manifest and Idempotency Keys').first().json;\nconst clips = Array.isArray(manifest.clips) ? manifest.clips : [];\nreturn clips.map((clip) => ({\n  json: {\n    row_id: clip.row_id,\n    concept_title: clip.concept_title,\n    status: 'skipped',\n    updated_at: new Date().toISOString(),\n    notes: 'Skipped by creator at Telegram pre-spend approval gate (zero media credits spent).',\n  },\n}));"
+      },
+      "id": "t6-split-skipped",
+      "name": "Split Skipped Batch Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3680,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set Workspace Config').first().json.sheet_tab_name }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $json.row_id }}",
+            "status": "skipped",
+            "updated_at": "={{ $json.updated_at }}",
+            "notes": "={{ $json.notes }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "t6-mark-skipped",
+      "name": "Mark Skipped Rows in Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3936,
+        352
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'ASMR Batch Skipped: Marked ' + $('Build Batch Manifest and Idempotency Keys').first().json.batch_clip_count + ' row(s) as skipped in Google Sheets. Zero image/video/audio credits were spent.' }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t6-skipped-notice",
+      "name": "Send Batch Skipped Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4176,
+        352
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "t6-loop-clips",
+      "name": "Loop Over Approved Clips",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        4512,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "model": "seedream-5.5",
+        "prompt": "={{ $json.anchor_image_prompt }}",
+        "additionalOptions": {
+          "size": "9:16",
+          "downloadBinary": true,
+          "binaryPropertyName": "anchor_image"
+        }
+      },
+      "id": "t6-gen-anchor",
+      "name": "Generate 9:16 Anchor Keyframe",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        4752,
+        112
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "anchor_image",
+        "name": "={{ $('Loop Over Approved Clips').item.json.slug + '-anchor.png' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "t6-upload-anchor",
+      "name": "Upload Anchor Frame to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4992,
+        112
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "model": "={{ $('Loop Over Approved Clips').item.json.video_model }}",
+        "prompt": "={{ $('Loop Over Approved Clips').item.json.video_motion_audio_prompt }}",
+        "additionalOptions": {
+          "aspectRatio": "={{ $('Loop Over Approved Clips').item.json.aspect_ratio }}",
+          "resolution": "={{ $('Loop Over Approved Clips').item.json.resolution }}",
+          "duration": "={{ $('Loop Over Approved Clips').item.json.duration_seconds }}",
+          "referenceImages": "={{ $('Generate 9:16 Anchor Keyframe').item.json.image_url }}",
+          "idempotencyKey": "={{ $('Loop Over Approved Clips').item.json.idempotency_key }}",
+          "waitForCompletion": true,
+          "pollIntervalSeconds": 10,
+          "maxWaitSeconds": 600,
+          "downloadBinary": true,
+          "binaryPropertyName": "video"
+        }
+      },
+      "id": "t6-render-video",
+      "name": "Render Native-Audio ASMR Video",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        5232,
+        112
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "t6-route-completed",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "completed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "t6-route-failed",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "unverified_or_timeout"
+        }
+      },
+      "id": "t6-route-billing",
+      "name": "Route Video By Billing Status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        5600,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "video",
+        "name": "={{ $('Loop Over Approved Clips').item.json.slug + '.mp4' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "t6-upload-video",
+      "name": "Upload ASMR Video to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5856,
+        -176
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t6-cond-narration",
+              "leftValue": "={{ Boolean($('Loop Over Approved Clips').item.json.include_narration) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t6-if-narration",
+      "name": "Check Optional Whisper Narration",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6096,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "generateSpeech",
+        "model": "seed-tts-3.0",
+        "text": "={{ $('Loop Over Approved Clips').item.json.narration_script }}",
+        "additionalOptions": {
+          "voiceId": "={{ $('Loop Over Approved Clips').item.json.tts_voice_id }}",
+          "waitForCompletion": true,
+          "pollIntervalSeconds": 6,
+          "maxWaitSeconds": 300,
+          "downloadBinary": true,
+          "binaryPropertyName": "voiceover"
+        }
+      },
+      "id": "t6-render-tts",
+      "name": "Synthesize Whisper Narration",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        6336,
+        -288
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t6-cond-tts-ok",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t6-if-tts-ready",
+      "name": "Check Narration Audio Ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6576,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "voiceover",
+        "name": "={{ $('Loop Over Approved Clips').item.json.slug + '-whisper.mp3' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "t6-upload-tts",
+      "name": "Upload Narration MP3 to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        6816,
+        -288
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t6-voice-skip-url",
+              "name": "voice_drive_url",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "t6-voice-skip-status",
+              "name": "voice_status",
+              "value": "native_audio_only",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t6-set-native-audio",
+      "name": "Set Native Audio Only Flag",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6576,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const clip = $('Loop Over Approved Clips').item.json;\nconst videoRes = $('Render Native-Audio ASMR Video').item.json;\nconst anchorDrive = $('Upload Anchor Frame to Drive').item.json || {};\nconst videoDrive = $('Upload ASMR Video to Drive').item.json || {};\n\nconst toDriveLink = (fileObj) =>\n  fileObj.webViewLink || (fileObj.id ? 'https://drive.google.com/file/d/' + fileObj.id + '/view' : '');\n\nconst anchorDriveUrl = toDriveLink(anchorDrive);\nconst videoDriveUrl = toDriveLink(videoDrive);\nconst voiceDriveUrl = $json.voice_status === 'native_audio_only' ? '' : toDriveLink($json);\n\nconst actualUsd = Number(\n  (\n    Number(clip.estimated_image_usd || 0.0264) +\n    Number(clip.estimated_video_usd || 0.0882) +\n    (voiceDriveUrl ? Number(clip.estimated_tts_usd || 0.0662) : 0) +\n    Number(clip.estimated_llm_usd || 0.0005)\n  ).toFixed(4)\n);\n\nreturn {\n  json: {\n    row_id: clip.row_id,\n    concept_title: clip.concept_title,\n    sensory_theme: clip.sensory_theme,\n    youtube_title: clip.youtube_title,\n    status: 'rendered',\n    video_model: clip.video_model,\n    task_id: String(videoRes.task_id || ''),\n    idempotency_key: clip.idempotency_key,\n    anchor_drive_url: anchorDriveUrl,\n    video_drive_url: videoDriveUrl,\n    voice_drive_url: voiceDriveUrl,\n    usd_cost: actualUsd,\n    caption: clip.caption,\n    hashtags: clip.hashtags,\n    updated_at: new Date().toISOString(),\n    notes: voiceDriveUrl ? 'VERIFIED_OK (with seed-tts-3.0 whisper)' : 'VERIFIED_OK (native video audio)',\n  },\n};"
+      },
+      "id": "t6-compile-completed",
+      "name": "Compile Completed Clip Record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7056,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set Workspace Config').first().json.sheet_tab_name }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $json.row_id }}",
+            "status": "rendered",
+            "video_model": "={{ $json.video_model }}",
+            "task_id": "={{ $json.task_id }}",
+            "idempotency_key": "={{ $json.idempotency_key }}",
+            "anchor_drive_url": "={{ $json.anchor_drive_url }}",
+            "video_drive_url": "={{ $json.video_drive_url }}",
+            "voice_drive_url": "={{ $json.voice_drive_url }}",
+            "usd_cost": "={{ $json.usd_cost }}",
+            "caption": "={{ $json.caption }}",
+            "hashtags": "={{ $json.hashtags }}",
+            "updated_at": "={{ $json.updated_at }}",
+            "notes": "={{ $json.notes }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "t6-update-rendered",
+      "name": "Update Sheet Row Rendered",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        7296,
+        -176
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'ASMR Short Rendered & Archived\\n\\nTitle: ' + $('Compile Completed Clip Record').item.json.youtube_title + '\\nRow ID: ' + $('Compile Completed Clip Record').item.json.row_id + '\\nModel: ' + $('Compile Completed Clip Record').item.json.video_model + ' | Live Cost: $' + $('Compile Completed Clip Record').item.json.usd_cost + ' USD\\nTask ID: ' + $('Compile Completed Clip Record').item.json.task_id + '\\n\\nVideo MP4: ' + $('Compile Completed Clip Record').item.json.video_drive_url + '\\n9:16 Anchor: ' + $('Compile Completed Clip Record').item.json.anchor_drive_url + ($('Compile Completed Clip Record').item.json.voice_drive_url ? ('\\nWhisper MP3: ' + $('Compile Completed Clip Record').item.json.voice_drive_url) : '') + '\\n\\nCaption:\\n' + $('Compile Completed Clip Record').item.json.caption + '\\n' + $('Compile Completed Clip Record').item.json.hashtags }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t6-send-delivery",
+      "name": "Send Telegram Clip Delivery Card",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        7536,
+        -176
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set Workspace Config').first().json.sheet_tab_name }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $('Loop Over Approved Clips').item.json.row_id }}",
+            "status": "failed_refunded",
+            "video_model": "={{ $('Loop Over Approved Clips').item.json.video_model }}",
+            "task_id": "={{ $json.task_id || '' }}",
+            "idempotency_key": "={{ $('Loop Over Approved Clips').item.json.idempotency_key }}",
+            "updated_at": "={{ $now.toISO() }}",
+            "notes": "={{ 'FAILED_REFUNDED: ' + ($json.note || 'Upstream video render failed and auto-refunded on lxmone.xyz.') }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "t6-mark-failed",
+      "name": "Mark Sheet Row Failed Refunded",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5920,
+        160
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'ASMR Render Failed (Auto-Refunded)\\n\\nRow ID: ' + $('Loop Over Approved Clips').item.json.row_id + '\\nConcept: ' + $('Loop Over Approved Clips').item.json.concept_title + '\\nModel: ' + $('Loop Over Approved Clips').item.json.video_model + '\\nTask ID: ' + ($('Render Native-Audio ASMR Video').item.json.task_id || 'unknown') + '\\nNote: ' + ($('Render Native-Audio ASMR Video').item.json.note || 'Upstream render failed; video credits auto-refunded on lxmone.xyz.') }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t6-send-failure",
+      "name": "Send Telegram Failure Notice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6208,
+        160
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Set Workspace Config').first().json.sheet_tab_name }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_id": "={{ $('Loop Over Approved Clips').item.json.row_id }}",
+            "status": "unverified",
+            "video_model": "={{ $('Loop Over Approved Clips').item.json.video_model }}",
+            "task_id": "={{ $json.task_id || '' }}",
+            "idempotency_key": "={{ $('Loop Over Approved Clips').item.json.idempotency_key }}",
+            "updated_at": "={{ $now.toISO() }}",
+            "notes": "={{ 'MANUAL_VERIFY_REQUIRED (DO NOT auto-resubmit): GET https://lxmone.xyz/v1/videos/' + ($json.task_id || '') }}"
+          },
+          "matchingColumns": [
+            "row_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "t6-mark-unverified",
+      "name": "Mark Sheet Row Unverified",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5920,
+        416
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'Billing Safety Alert — Auto-Retry Halted\\n\\nRow ID: ' + $('Loop Over Approved Clips').item.json.row_id + '\\nConcept: ' + $('Loop Over Approved Clips').item.json.concept_title + '\\nStatus: ' + ($('Render Native-Audio ASMR Video').item.json.status || 'unverified') + '\\nTask ID: ' + ($('Render Native-Audio ASMR Video').item.json.task_id || 'unknown') + '\\nIdempotency-Key: ' + $('Loop Over Approved Clips').item.json.idempotency_key + '\\nRecovery GET URL: https://lxmone.xyz/v1/videos/' + ($('Render Native-Audio ASMR Video').item.json.task_id || '') + '\\nAction: Do NOT blindly resubmit. Inspect via lxmone.xyz (Video: Get Task) or GET URL first.' }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t6-send-recovery",
+      "name": "Send Telegram Billing Recovery Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6208,
+        416
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'ASMR Batch Run Complete\\n\\nProcessed Clips: ' + $('Build Batch Manifest and Idempotency Keys').first().json.batch_clip_count + '\\nEstimated Batch Budget: $' + $('Build Batch Manifest and Idempotency Keys').first().json.batch_estimated_usd + ' USD\\nCheck your ASMR_Queue Google Sheet for per-row status (rendered / unverified / failed_refunded) and Google Drive links.' }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t6-batch-summary",
+      "name": "Send Batch Completion Summary",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4672,
+        480
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Workspace Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Run Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Workspace Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Workspace Config": {
+      "main": [
+        [
+          {
+            "node": "Read ASMR Queue Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read ASMR Queue Sheet": {
+      "main": [
+        [
+          {
+            "node": "Select Pending Rows and Dedup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Pending Rows and Dedup": {
+      "main": [
+        [
+          {
+            "node": "Check Pending Queue Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Pending Queue Items": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Video Pricing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Auto-Brainstorm Enabled",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Auto-Brainstorm Enabled": {
+      "main": [
+        [
+          {
+            "node": "Brainstorm Fresh ASMR Concept",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Empty Queue Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brainstorm Fresh ASMR Concept": {
+      "main": [
+        [
+          {
+            "node": "Parse Brainstormed Queue Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Brainstormed Queue Row": {
+      "main": [
+        [
+          {
+            "node": "Append Brainstormed Row to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Brainstormed Row to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Video Pricing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Video Pricing": {
+      "main": [
+        [
+          {
+            "node": "Prepare Queue and Live USD Rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Queue and Live USD Rates": {
+      "main": [
+        [
+          {
+            "node": "Direct ASMR Prompts and Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Direct ASMR Prompts and Metadata": {
+      "main": [
+        [
+          {
+            "node": "Build Batch Manifest and Idempotency Keys",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Batch Manifest and Idempotency Keys": {
+      "main": [
+        [
+          {
+            "node": "Enforce Max Batch Budget Guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enforce Max Batch Budget Guard": {
+      "main": [
+        [
+          {
+            "node": "Request Telegram Spend Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Budget Cap Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Telegram Spend Approval": {
+      "main": [
+        [
+          {
+            "node": "Check Creator Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Creator Approval": {
+      "main": [
+        [
+          {
+            "node": "Split Approved Clips",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split Skipped Batch Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Skipped Batch Rows": {
+      "main": [
+        [
+          {
+            "node": "Mark Skipped Rows in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Skipped Rows in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Batch Skipped Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Approved Clips": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Approved Clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Approved Clips": {
+      "main": [
+        [
+          {
+            "node": "Send Batch Completion Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate 9:16 Anchor Keyframe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate 9:16 Anchor Keyframe": {
+      "main": [
+        [
+          {
+            "node": "Upload Anchor Frame to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Anchor Frame to Drive": {
+      "main": [
+        [
+          {
+            "node": "Render Native-Audio ASMR Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render Native-Audio ASMR Video": {
+      "main": [
+        [
+          {
+            "node": "Route Video By Billing Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Video By Billing Status": {
+      "main": [
+        [
+          {
+            "node": "Upload ASMR Video to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Sheet Row Failed Refunded",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Sheet Row Unverified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload ASMR Video to Drive": {
+      "main": [
+        [
+          {
+            "node": "Check Optional Whisper Narration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Optional Whisper Narration": {
+      "main": [
+        [
+          {
+            "node": "Synthesize Whisper Narration",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Native Audio Only Flag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthesize Whisper Narration": {
+      "main": [
+        [
+          {
+            "node": "Check Narration Audio Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Narration Audio Ready": {
+      "main": [
+        [
+          {
+            "node": "Upload Narration MP3 to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Native Audio Only Flag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Narration MP3 to Drive": {
+      "main": [
+        [
+          {
+            "node": "Compile Completed Clip Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Native Audio Only Flag": {
+      "main": [
+        [
+          {
+            "node": "Compile Completed Clip Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Completed Clip Record": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet Row Rendered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet Row Rendered": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Clip Delivery Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Clip Delivery Card": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Approved Clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Sheet Row Failed Refunded": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Failure Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Failure Notice": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Approved Clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Sheet Row Unverified": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Billing Recovery Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Billing Recovery Alert": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Approved Clips",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "66666666-6666-4666-8666-000000000006",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "lxmone-template-06"
+  },
+  "tags": [
+    {
+      "name": "lxmone.xyz"
+    },
+    {
+      "name": "ai-video"
+    },
+    {
+      "name": "asmr-shorts"
+    },
+    {
+      "name": "google-sheets"
+    },
+    {
+      "name": "telegram-approval"
+    }
+  ]
+}

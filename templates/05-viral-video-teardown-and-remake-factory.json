@@ -1,0 +1,1709 @@
+{
+  "name": "05 - One-Click Viral Video Teardown & Copyright-Safe Remake Factory (lxmone.xyz)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Viral Video Teardown & Copyright-Safe Remake Factory\n\n### How it works\n\n1. Submit a public HTTPS MP4 URL or upload an MP4/MOV clip with a new original topic.\n2. Pre-flight checks validate the input at $0.00 spend and fetch live USD pricing via `n8n-nodes-lxmone`.\n3. `gemini-4-hydrogen` dissects the 3-second hook, pacing beats, camera grammar, and lighting into a 100% original copyright-safe remake blueprint.\n4. A Telegram approval card displays the teardown and live USD cost before rendering.\n5. `seedream-5.5` renders an anchor keyframe into your chosen video engine with optional `seed-tts-3.0` or `seed-audio-1.5` voiceover.\n6. A 3-way billing guard archives completed assets to Drive/Sheets + Telegram, or alerts with a recovery URL without auto-retrying.\n\n### Setup\n\n- Install **`n8n-nodes-lxmone@0.1.4`** (Verified on n8n Cloud & self-hosted — search `lxmone.xyz` directly in the n8n Cloud canvas; see [Community Nodes docs](https://docs.n8n.io/integrations/community-nodes/installation-and-management/)).\n- Add one `lxmone.xyz API` credential from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (pay-as-you-go, USDT/USDC from $2).\n- Connect Telegram, Google Drive, and Google Sheets (tab `Remake_Ledger`); set IDs in `Set Workspace Config`.\n- Runs cost ~$0.12–$0.18 (`minimax-h3-15s`) up to ~$1.19–$1.26 (`pixverse-v7`).\n\n### Customization\n\n- Switch engines in the form (`seedance-2.6-flash`, `wan3.0-video`, `pixverse-v7`, `minimax-h3-15s`) or clip duration in `Set Workspace Config`.\n- Estimate custom runs in the [Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator).",
+        "width": 480,
+        "height": 960
+      },
+      "id": "t5-note-overview",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Collect Brief & Validate Reference Video\n\nAccepts a public HTTPS MP4 URL or uploaded clip plus an original topic, blocking empty or unsafe inputs at $0.00 spend.",
+        "width": 1200,
+        "height": 640,
+        "color": 7
+      },
+      "id": "t5-note-stage1",
+      "name": "Sticky Note - Input Validation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Download Clip & Fetch Live USD Pricing\n\nDownloads remote HTTPS clips when needed, validates size/MIME into base64, and fetches zero-auth live USD video rates.",
+        "width": 800,
+        "height": 480,
+        "color": 7
+      },
+      "id": "t5-note-stage2",
+      "name": "Sticky Note - Pre-Flight and Pricing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Multimodal Teardown & Remake Blueprint\n\nCalls gemini-4-hydrogen to dissect hook, pacing, camera grammar, and lighting into a 100% original blueprint and USD estimate.",
+        "width": 640,
+        "height": 480,
+        "color": 7
+      },
+      "id": "t5-note-stage3",
+      "name": "Sticky Note - Multimodal Teardown",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2128,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Telegram Human-in-the-Loop Approval\n\nSends the teardown summary and live USD render estimate to Telegram and waits for approval before spending credits.",
+        "width": 880,
+        "height": 640,
+        "color": 7
+      },
+      "id": "t5-note-stage4",
+      "name": "Sticky Note - Telegram Approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Zero-Loop Verified Media Rendering\n\nGenerates a seedream-5.5 anchor keyframe into your chosen video engine with auto-polling, alongside optional live TTS voiceover.",
+        "width": 944,
+        "height": 832,
+        "color": 7
+      },
+      "id": "t5-note-stage5",
+      "name": "Sticky Note - Zero-Loop Rendering",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3776,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Merge Tracks & 3-Way Billing Guard\n\nCombines video, anchor keyframe, and voiceover tracks, then routes completed runs separately from failed or unverified jobs.",
+        "width": 816,
+        "height": 480,
+        "color": 7
+      },
+      "id": "t5-note-stage6",
+      "name": "Sticky Note - Billing Safety Guard",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4784,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7A. Archive to Drive, Sheets & Telegram\n\nUploads completed assets to Google Drive, appends the row to Remake_Ledger in Google Sheets, and sends a Telegram delivery card.",
+        "width": 1552,
+        "height": 784,
+        "color": 7
+      },
+      "id": "t5-note-stage7a",
+      "name": "Sticky Note - Drive Archive and Delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5664,
+        -448
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7B. Billing-Safe Recovery Alerts\n\nHalts immediately on unverified or failed renders and sends a Telegram alert with task_id and recovery URL (zero auto-retry).",
+        "width": 800,
+        "height": 416,
+        "color": 7
+      },
+      "id": "t5-note-stage7b",
+      "name": "Sticky Note - Billing-Safe Alerts",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5664,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Viral Video Teardown & Copyright-Safe Remake Factory",
+        "formDescription": "Deconstruct any viral short's 3-second hook, pacing, camera grammar, and lighting to generate a 100% original copyright-safe remake with 1 lxmone.xyz API key.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Reference Video URL (Public HTTPS MP4)",
+              "placeholder": "https://example.com/reference-short.mp4 (optional if uploading a file below)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Or Upload Reference Video (MP4/MOV)",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".mp4,.mov,.webm",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "New Original Topic / Creative Angle",
+              "fieldType": "textarea",
+              "placeholder": "e.g. How deep-sea hydrothermal vents power ecosystems without sunlight (100% original subject — transfers pacing & camera grammar only, never clones brands or copyrighted characters)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Video Engine",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "seedance-2.6-flash"
+                  },
+                  {
+                    "option": "wan3.0-video"
+                  },
+                  {
+                    "option": "pixverse-v7"
+                  },
+                  {
+                    "option": "minimax-h3-15s"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Aspect Ratio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "9:16"
+                  },
+                  {
+                    "option": "16:9"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Voiceover Track",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "seed-tts-3.0 ($0.0662 / 1K chars)"
+                  },
+                  {
+                    "option": "seed-audio-1.5 ($0.0066 / sec)"
+                  },
+                  {
+                    "option": "No Voiceover (Native Video Audio)"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "t5-form-trigger",
+      "name": "Viral Remake Brief Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        64,
+        48
+      ],
+      "webhookId": "a5f4c010-5005-4000-8000-000000000005"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-sheet",
+              "name": "google_sheet_id",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-drive",
+              "name": "google_drive_folder_id",
+              "value": "YOUR_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-tg",
+              "name": "telegram_chat_id",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-voice",
+              "name": "tts_voice_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "cfg-duration",
+              "name": "clip_duration_seconds",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "cfg-res",
+              "name": "video_resolution",
+              "value": "720p",
+              "type": "string"
+            },
+            {
+              "id": "cfg-maxmb",
+              "name": "max_reference_video_mb",
+              "value": 20,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "t5-workspace-config",
+      "name": "Set Workspace Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const formItem = $('Viral Remake Brief Form').first();\nconst form = formItem?.json || {};\nconst cfg = $('Set Workspace Config').first()?.json || {};\nconst uploadedBinary = formItem?.binary || $input.first()?.binary || {};\nconst binKeys = Object.keys(uploadedBinary).filter((k) => uploadedBinary[k]);\n\nconst refUrl = String(form['Reference Video URL (Public HTTPS MP4)'] || '').trim();\nconst originalTopic = String(form['New Original Topic / Creative Angle'] || '').trim();\nconst videoEngine = String(form['Video Engine'] || 'minimax-h3-15s').trim();\nconst aspectRatio = String(form['Aspect Ratio'] || '9:16').trim();\nconst voiceChoice = String(form['Voiceover Track'] || 'seed-tts-3.0 ($0.0662 / 1K chars)').trim();\n\nlet voiceEngine = 'none';\nif (voiceChoice.startsWith('seed-tts-3.0')) {\n  voiceEngine = 'seed-tts-3.0';\n} else if (voiceChoice.startsWith('seed-audio-1.5')) {\n  voiceEngine = 'seed-audio-1.5';\n}\nconst includeVoiceover = voiceEngine !== 'none';\n\nconst allowedEngines = ['seedance-2.6-flash', 'wan3.0-video', 'pixverse-v7', 'minimax-h3-15s'];\nconst isPrivateHost = (hostname) => {\n  const h = String(hostname || '').toLowerCase();\n  if (!h || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return true;\n  if (h === '::1' || h === '[::1]') return true;\n  if (/^127\\./.test(h) || /^10\\./.test(h) || /^192\\.168\\./.test(h) || /^169\\.254\\./.test(h)) return true;\n  if (/^172\\.(1[6-9]|2\\d|3[0-1])\\./.test(h)) return true;\n  return false;\n};\n\nlet inputValid = true;\nlet validationError = '';\nlet inputMode = 'none';\nlet uploadedBinaryKey = '';\n\nif (originalTopic.length < 6) {\n  inputValid = false;\n  validationError = 'New Original Topic / Creative Angle must be at least 6 characters so the remake is 100% original and copyright-safe.';\n} else if (!allowedEngines.includes(videoEngine)) {\n  inputValid = false;\n  validationError = 'Unsupported Video Engine selected: ' + videoEngine;\n} else if (binKeys.length > 0) {\n  uploadedBinaryKey = binKeys[0];\n  const meta = uploadedBinary[uploadedBinaryKey] || {};\n  const mime = String(meta.mimeType || '').toLowerCase();\n  const fileName = String(meta.fileName || '').toLowerCase();\n  const looksLikeVideo = mime.startsWith('video/') || /\\.(mp4|mov|webm|m4v)$/.test(fileName);\n  if (!looksLikeVideo) {\n    inputValid = false;\n    validationError = 'Uploaded file must be a video (MP4, MOV, or WebM). Received: ' + (mime || fileName || 'unknown');\n  } else {\n    inputMode = 'uploaded_binary';\n  }\n} else if (refUrl) {\n  try {\n    const parsed = new URL(refUrl);\n    if (parsed.protocol !== 'https:') {\n      inputValid = false;\n      validationError = 'Reference Video URL must use public https:// (HTTP and local paths are blocked).';\n    } else if (isPrivateHost(parsed.hostname)) {\n      inputValid = false;\n      validationError = 'Private or localhost video URLs are blocked for SSRF safety. Use a public HTTPS MP4 link or upload the file directly.';\n    } else {\n      inputMode = 'public_url';\n    }\n  } catch {\n    inputValid = false;\n    validationError = 'Reference Video URL is not a valid HTTPS URL.';\n  }\n} else {\n  inputValid = false;\n  validationError = 'Provide either a public HTTPS MP4 URL or upload an MP4/MOV reference video file. Zero credits were spent.';\n}\n\nconst out = {\n  json: {\n    input_valid: inputValid,\n    validation_error: validationError,\n    input_mode: inputMode,\n    uploaded_binary_key: uploadedBinaryKey,\n    reference_video_url: inputMode === 'public_url' ? refUrl : '',\n    original_topic: originalTopic,\n    video_engine: videoEngine,\n    aspect_ratio: aspectRatio,\n    voice_engine: voiceEngine,\n    include_voiceover: includeVoiceover,\n    clip_duration_seconds: Number(cfg.clip_duration_seconds || 15),\n    video_resolution: String(cfg.video_resolution || '720p'),\n    max_reference_video_mb: Number(cfg.max_reference_video_mb || 20),\n  },\n};\n\nif (uploadedBinaryKey && uploadedBinary[uploadedBinaryKey]) {\n  out.binary = { reference_video: uploadedBinary[uploadedBinaryKey] };\n}\n\nreturn [out];"
+      },
+      "id": "t5-inspect-input",
+      "name": "Inspect Input Source",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t5-cond-input-valid",
+              "leftValue": "={{ $json.input_valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t5-validate-input",
+      "name": "Validate Reference Input",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t5-cond-needs-download",
+              "leftValue": "={{ $json.input_mode }}",
+              "rightValue": "public_url",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t5-check-download",
+      "name": "Check If URL Download Needed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t5-rej-status",
+              "name": "status",
+              "value": "validation_failed",
+              "type": "string"
+            },
+            {
+              "id": "t5-rej-spent",
+              "name": "spent_usd",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "t5-rej-err",
+              "name": "error",
+              "value": "={{ $json.validation_error }}",
+              "type": "string"
+            },
+            {
+              "id": "t5-rej-action",
+              "name": "action_required",
+              "value": "Submit a public HTTPS MP4 URL or upload an MP4/MOV file (<=20MB) along with a new original topic. No credits were spent.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t5-reject-input",
+      "name": "Reject Invalid Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.reference_video_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "reference_video"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "t5-download-ref",
+      "name": "Download Reference Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        -48
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const meta = $('Inspect Input Source').first().json;\nconst item = $input.first();\nconst binObj = item?.binary || {};\nconst binKey = binObj.reference_video ? 'reference_video' : Object.keys(binObj)[0];\n\nif (!binKey) {\n  throw new Error('Reference video binary was not found after input normalization. No credits were spent.');\n}\n\nconst binMeta = binObj[binKey] || {};\nconst rawMime = String(binMeta.mimeType || '').toLowerCase();\nif (rawMime.includes('text/html') || rawMime.includes('application/json') || rawMime.includes('text/plain')) {\n  throw new Error('Reference URL returned ' + rawMime + ' instead of a direct MP4/MOV video file. Provide a direct public MP4 link or upload the file directly. No credits were spent.');\n}\n\nconst buf = await this.helpers.getBinaryDataBuffer(0, binKey);\nif (!buf || buf.length === 0) {\n  throw new Error('Reference video file is empty (0 bytes). No credits were spent.');\n}\n\nconst maxMb = Number(meta.max_reference_video_mb || 20);\nconst maxBytes = maxMb * 1024 * 1024;\nif (buf.length > maxBytes) {\n  throw new Error(`Reference video is ${(buf.length / (1024 * 1024)).toFixed(1)}MB, exceeding the ${maxMb}MB multimodal teardown limit. Trim to a 10-30s clip before submitting. No credits were spent.`);\n}\n\nconst mimeType = rawMime.startsWith('video/') ? rawMime : 'video/mp4';\nconst videoDataUri = `data:${mimeType};base64,${buf.toString('base64')}`;\n\nconst systemPrompt = [\n  'You are an award-winning short-form viral video director and copyright-compliance producer.',\n  'Analyze the attached reference video ONLY for abstract filmmaking craft: its 3-second visual hook mechanics, shot-by-shot pacing beats, transition rhythm, camera movement grammar, and lighting/color palette.',\n  'Then design a 100% ORIGINAL, copyright-safe remake blueprint built around the user\\'s New Original Topic / Creative Angle.',\n  'STRICT COPYRIGHT SAFETY: Never copy, swap, or reference recognizable brands, logos, celebrity faces, copyrighted characters, or verbatim lines from the reference video. Transfer ONLY structural pacing, framing, camera movement, and lighting mood onto an entirely original concept.',\n  'Return ONLY valid JSON with these exact keys:',\n  'hook_breakdown (string analyzing the 0-3s attention hook and how our original version adapts the structure),',\n  'pacing_beats (array of 4 to 5 concise timestamped beat strings across 0-15s),',\n  'camera_grammar (string describing lens feel, framing, and camera movement style),',\n  'lighting_palette (string describing lighting motivation and color palette),',\n  'title (string <=65 chars for the new original short),',\n  'original_narration_script (string of 36-45 words paced cleanly for a 15-second voiceover),',\n  'anchor_image_prompt (string describing a single cinematic hero keyframe in the target aspect ratio that locks our original subject, setting, and lighting palette, using positive visual details only),',\n  'remake_video_prompt (string describing a continuous 15-second camera-motion and action sequence starting from the anchor keyframe with the analyzed pacing, camera grammar, and natural ambient sound cues, using clean raw positive visual descriptions only and no text/subtitle phrases),',\n  'sound_design_cue (string describing the ambient foley and rhythmic audio pacing that complements the cuts),',\n  'hashtags (array of 5 relevant strings).'\n].join(' ');\n\nconst userPrompt = [\n  'Dissect the reference video\\'s hook, pacing, transitions, camera grammar, and lighting palette, then produce a 100% original copyright-safe remake blueprint.',\n  'New Original Topic / Creative Angle: ' + meta.original_topic,\n  'Target Aspect Ratio: ' + meta.aspect_ratio,\n  'Target Video Engine: ' + meta.video_engine,\n  'Target Clip Duration: ' + meta.clip_duration_seconds + ' seconds'\n].join('\\n');\n\nconst teardownRequestBody = {\n  model: 'gemini-4-hydrogen',\n  temperature: 0.65,\n  response_format: { type: 'json_object' },\n  messages: [\n    { role: 'system', content: systemPrompt },\n    {\n      role: 'user',\n      content: [\n        { type: 'text', text: userPrompt },\n        { type: 'video_url', video_url: { url: videoDataUri } }\n      ]\n    }\n  ]\n};\n\nreturn [{\n  json: {\n    input_mode: meta.input_mode,\n    video_mime_type: mimeType,\n    video_size_mb: Number((buf.length / (1024 * 1024)).toFixed(2)),\n    video_engine: meta.video_engine,\n    aspect_ratio: meta.aspect_ratio,\n    voice_engine: meta.voice_engine,\n    include_voiceover: meta.include_voiceover,\n    original_topic: meta.original_topic,\n    clip_duration_seconds: meta.clip_duration_seconds,\n    video_resolution: meta.video_resolution,\n    teardown_request_body: teardownRequestBody,\n  }\n}];"
+      },
+      "id": "t5-prepare-multimodal",
+      "name": "Prepare Multimodal Video Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "catalog",
+        "operation": "getPricing",
+        "additionalOptions": {
+          "purpose": "video"
+        }
+      },
+      "id": "t5-fetch-pricing",
+      "name": "Fetch Live Video Pricing",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lxmone.xyz/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "lxmoneApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Prepare Multimodal Video Payload').first().json.teardown_request_body) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "t5-gemini-teardown",
+      "name": "Analyze Viral Video with Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2208,
+        48
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const pre = $('Prepare Multimodal Video Payload').first().json;\nconst pricing = $('Fetch Live Video Pricing').first().json || {};\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\n\nlet bp;\ntry {\n  bp = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse gemini-4-hydrogen JSON teardown blueprint: ' + err.message);\n}\n\nconst videoEngine = String(pre.video_engine || 'minimax-h3-15s').trim();\nconst aspectRatio = String(pre.aspect_ratio || '9:16').trim();\nconst resolution = String(pre.video_resolution || '720p').trim();\nconst durationSec = Number(pre.clip_duration_seconds || 15);\nconst voiceEngine = String(pre.voice_engine || 'seed-tts-3.0').trim();\nconst includeVoiceover = Boolean(pre.include_voiceover);\n\nconst catalogList = Array.isArray(pricing.models) ? pricing.models : [];\nconst matched = catalogList.find((m) => m.model === videoEngine) || null;\n\nconst perSecFallback720 = {\n  'seedance-2.6-flash': 0.0486,\n  'wan3.0-video': 0.0573,\n  'pixverse-v7': 0.0773,\n};\n\nlet videoUsd;\nlet videoPriceNote;\nif (videoEngine === 'minimax-h3-15s' || matched?.billing_mode === 'per_request') {\n  videoUsd = Number(matched?.per_request_usd ?? matched?.from_usd ?? 0.0882);\n  videoPriceNote = `$${videoUsd.toFixed(4)} flat (${durationSec}s ${resolution})`;\n} else {\n  const tiers = Array.isArray(matched?.video_tiers_usd) ? matched.video_tiers_usd : [];\n  const exactTier = tiers.find((t) => String(t.resolution || '').toLowerCase() === resolution.toLowerCase());\n  const ratePerSec = Number(exactTier?.price_usd ?? perSecFallback720[videoEngine] ?? matched?.from_usd ?? 0.0573);\n  videoUsd = Number((ratePerSec * durationSec).toFixed(4));\n  videoPriceNote = `$${ratePerSec.toFixed(4)}/s x ${durationSec}s (${resolution})`;\n}\n\nconst teardownUsd = 0.004;\nconst anchorImageUsd = 0.0264;\nconst narrationScript = String(bp.original_narration_script || '').trim();\n\nlet voiceUsd = 0;\nif (includeVoiceover) {\n  if (voiceEngine === 'seed-audio-1.5') {\n    voiceUsd = Number((durationSec * 0.0066).toFixed(4));\n  } else {\n    const ttsUnits = Math.max(1, Math.ceil(narrationScript.length / 1000));\n    voiceUsd = Number((ttsUnits * 0.0662).toFixed(4));\n  }\n}\n\nconst totalUsd = Number((teardownUsd + anchorImageUsd + videoUsd + voiceUsd).toFixed(4));\n\nconst title = String(bp.title || pre.original_topic).slice(0, 80).trim();\nconst slugBase = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'remake';\nconst slug = `${slugBase}-${String($execution.id || 'run').slice(-6)}`;\nconst pacingBeats = Array.isArray(bp.pacing_beats) ? bp.pacing_beats.map((b) => String(b)) : [];\nconst hashtags = Array.isArray(bp.hashtags) ? bp.hashtags.map((h) => String(h)) : ['#shorts', '#original'];\n\nreturn {\n  json: {\n    slug,\n    idempotency_key: 'remake-' + $execution.id,\n    input_mode: pre.input_mode,\n    reference_video_mb: pre.video_size_mb,\n    original_topic: pre.original_topic,\n    video_engine: videoEngine,\n    aspect_ratio: aspectRatio,\n    video_resolution: resolution,\n    clip_duration_seconds: durationSec,\n    voice_engine: voiceEngine,\n    include_voiceover: includeVoiceover,\n    title,\n    hook_breakdown: String(bp.hook_breakdown || ''),\n    pacing_beats: pacingBeats,\n    pacing_beats_text: pacingBeats.join(' | '),\n    camera_grammar: String(bp.camera_grammar || ''),\n    lighting_palette: String(bp.lighting_palette || ''),\n    original_narration_script: narrationScript,\n    anchor_image_prompt: String(bp.anchor_image_prompt || ''),\n    remake_video_prompt: String(bp.remake_video_prompt || ''),\n    sound_design_cue: String(bp.sound_design_cue || ''),\n    hashtags,\n    hashtags_text: hashtags.join(' '),\n    estimated_teardown_usd: teardownUsd,\n    estimated_anchor_image_usd: anchorImageUsd,\n    estimated_video_usd: videoUsd,\n    video_price_note: videoPriceNote,\n    estimated_voice_usd: voiceUsd,\n    estimated_total_usd: totalUsd,\n  }\n};"
+      },
+      "id": "t5-build-blueprint",
+      "name": "Build Remake Blueprint and Cost",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "message": "={{ 'Viral Teardown Ready — Approve Original Remake Render?\\n\\n' + 'Title: ' + $json.title + '\\n' + 'Original Angle: ' + $json.original_topic + '\\n\\n' + '3s Hook Breakdown:\\n' + $json.hook_breakdown + '\\n\\n' + 'Pacing Beats:\\n' + $json.pacing_beats_text + '\\n\\n' + 'Camera Grammar: ' + $json.camera_grammar + '\\n' + 'Lighting Palette: ' + $json.lighting_palette + '\\n\\n' + 'Narration (15s):\\n' + $json.original_narration_script + '\\n\\n' + 'Engine: ' + $json.video_engine + ' (' + $json.aspect_ratio + ', ' + $json.clip_duration_seconds + 's ' + $json.video_resolution + ')\\n' + 'Voiceover: ' + ($json.include_voiceover ? $json.voice_engine : 'Skipped (native video audio)') + '\\n' + 'Estimated Live USD Cost: $' + $json.estimated_total_usd + ' USD\\n' + '- Video: $' + $json.estimated_video_usd + ' (' + $json.video_price_note + ')\\n' + '- Anchor Keyframe (seedream-5.5): $' + $json.estimated_anchor_image_usd + '\\n' + '- Voiceover: $' + $json.estimated_voice_usd + '\\n' + '- Teardown (gemini-4-hydrogen): $' + $json.estimated_teardown_usd }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve and Render",
+            "disapproveLabel": "Cancel Run"
+          }
+        },
+        "options": {}
+      },
+      "id": "t5-telegram-approval",
+      "name": "Request Telegram Remake Approval",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2912,
+        48
+      ],
+      "webhookId": "b5f4c010-5005-4000-8000-000000000051",
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t5-cond-approved",
+              "leftValue": "={{ Boolean($json.data?.approved ?? $json.approved) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t5-check-approval",
+      "name": "Check Creator Approval",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3168,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t5-can-status",
+              "name": "status",
+              "value": "canceled_by_creator",
+              "type": "string"
+            },
+            {
+              "id": "t5-can-title",
+              "name": "title",
+              "value": "={{ $('Build Remake Blueprint and Cost').first().json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "t5-can-spend",
+              "name": "media_render_spend_usd",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "t5-can-note",
+              "name": "note",
+              "value": "Creator declined render in Telegram approval gate. Zero video, image, or audio credits were spent.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t5-log-canceled",
+      "name": "Log Canceled Remake Run",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3424,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "model": "seedream-5.5",
+        "prompt": "={{ $('Build Remake Blueprint and Cost').first().json.anchor_image_prompt }}",
+        "additionalOptions": {
+          "size": "={{ $('Build Remake Blueprint and Cost').first().json.aspect_ratio }}",
+          "downloadBinary": true,
+          "binaryPropertyName": "anchor_image"
+        }
+      },
+      "id": "t5-generate-anchor",
+      "name": "Generate Anchor Keyframe",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        3872,
+        -112
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate",
+        "model": "={{ $('Build Remake Blueprint and Cost').first().json.video_engine }}",
+        "prompt": "={{ $('Build Remake Blueprint and Cost').first().json.remake_video_prompt }}",
+        "additionalOptions": {
+          "aspectRatio": "={{ $('Build Remake Blueprint and Cost').first().json.aspect_ratio }}",
+          "resolution": "={{ $('Build Remake Blueprint and Cost').first().json.video_resolution }}",
+          "duration": "={{ $('Build Remake Blueprint and Cost').first().json.clip_duration_seconds }}",
+          "referenceImages": "={{ $json.image_url }}",
+          "idempotencyKey": "={{ $('Build Remake Blueprint and Cost').first().json.idempotency_key }}",
+          "waitForCompletion": true,
+          "pollIntervalSeconds": 8,
+          "maxWaitSeconds": 600,
+          "downloadBinary": true,
+          "binaryPropertyName": "video"
+        }
+      },
+      "id": "t5-render-video",
+      "name": "Render Remake Video",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        4336,
+        -112
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t5-cond-voiceover",
+              "leftValue": "={{ $('Build Remake Blueprint and Cost').first().json.include_voiceover }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t5-if-voice",
+      "name": "Check If Voiceover Enabled",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3872,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "generateSpeech",
+        "model": "={{ $('Build Remake Blueprint and Cost').first().json.voice_engine }}",
+        "text": "={{ $('Build Remake Blueprint and Cost').first().json.original_narration_script }}",
+        "additionalOptions": {
+          "voiceId": "={{ $('Set Workspace Config').first().json.tts_voice_id }}",
+          "waitForCompletion": true,
+          "pollIntervalSeconds": 5,
+          "maxWaitSeconds": 300,
+          "downloadBinary": true,
+          "binaryPropertyName": "voiceover"
+        }
+      },
+      "id": "t5-render-voice",
+      "name": "Synthesize Remake Voiceover",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        4336,
+        176
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t5-vo-role",
+              "name": "asset_role",
+              "value": "voiceover",
+              "type": "string"
+            },
+            {
+              "id": "t5-vo-status",
+              "name": "status",
+              "value": "skipped",
+              "type": "string"
+            },
+            {
+              "id": "t5-vo-model",
+              "name": "model",
+              "value": "none",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t5-skip-voice",
+      "name": "Skip Optional Voiceover",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4336,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "t5-merge-media",
+      "name": "Merge Media Tracks",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        4864,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const bp = $('Build Remake Blueprint and Cost').first().json;\nconst allItems = $input.all();\n\nlet videoItem = null;\nlet imageItem = null;\nlet voiceItem = null;\nconst combinedBinary = {};\n\nfor (const item of allItems) {\n  const j = item.json || {};\n  if (item.binary?.video) combinedBinary.video = item.binary.video;\n  if (item.binary?.anchor_image) combinedBinary.anchor_image = item.binary.anchor_image;\n  if (item.binary?.voiceover) combinedBinary.voiceover = item.binary.voiceover;\n\n  if (j.model === bp.video_engine || j.video_url !== undefined || j.download_endpoint !== undefined) {\n    videoItem = j;\n  } else if (j.model === 'seedream-5.5' || j.image_url !== undefined) {\n    imageItem = j;\n  } else {\n    voiceItem = j;\n  }\n}\n\nconst videoStatus = String(videoItem?.status || 'unverified').toLowerCase();\nconst voiceStatus = bp.include_voiceover ? String(voiceItem?.status || 'unverified').toLowerCase() : 'skipped';\nconst videoTaskId = String(videoItem?.task_id || '').trim();\nconst voiceTaskId = String(voiceItem?.task_id || '').trim();\nconst voiceHasBinary = Boolean(bp.include_voiceover && voiceStatus === 'completed' && combinedBinary.voiceover);\nconst voiceReady = !bp.include_voiceover || voiceHasBinary;\n\nlet billingRoute = 'unverified';\nlet guardNote = String(videoItem?.note || '');\n\nif (videoStatus === 'completed' && voiceReady && combinedBinary.video && combinedBinary.anchor_image) {\n  billingRoute = 'completed';\n} else if (videoStatus === 'failed') {\n  billingRoute = 'failed';\n  guardNote = guardNote || 'Upstream video render failed and was auto-refunded on lxmone.xyz. Inspect prompt before manually rerunning.';\n} else {\n  billingRoute = 'unverified';\n  if (videoStatus === 'completed' && !voiceReady) {\n    guardNote = `Video completed (${videoTaskId}) but voiceover ended in status '${voiceStatus}' (${voiceTaskId}). Recover assets manually without re-submitting video.`;\n  } else if (!guardNote) {\n    guardNote = `Video render ended in status '${videoStatus}'. Inspect GET /v1/videos/${videoTaskId} before starting any new billable render.`;\n  }\n}\n\nconst actualVoiceUsd = voiceHasBinary ? Number(bp.estimated_voice_usd || 0) : 0;\nconst finalUsdTotal = Number((Number(bp.estimated_teardown_usd || 0.004) + Number(bp.estimated_anchor_image_usd || 0.0264) + Number(bp.estimated_video_usd || 0) + actualVoiceUsd).toFixed(4));\n\nreturn [{\n  json: {\n    ...bp,\n    billing_route: billingRoute,\n    video_status: videoStatus,\n    video_task_id: videoTaskId,\n    video_url: String(videoItem?.video_url || ''),\n    video_download_endpoint: String(videoItem?.download_endpoint || ''),\n    video_recovery_url: videoTaskId ? 'https://lxmone.xyz/v1/videos/' + videoTaskId : 'https://lxmone.xyz/v1/videos',\n    video_safe_to_retry: Boolean(videoItem?.safe_to_retry),\n    video_needs_manual_review: Boolean(videoItem?.needs_manual_review || billingRoute === 'unverified'),\n    anchor_image_url: String(imageItem?.image_url || ''),\n    voice_status: voiceStatus,\n    voice_task_id: voiceTaskId,\n    voice_audio_url: String(voiceItem?.audio_url || ''),\n    voice_has_binary: voiceHasBinary,\n    actual_voice_usd: actualVoiceUsd,\n    final_usd_total: finalUsdTotal,\n    guard_note: guardNote,\n  },\n  binary: combinedBinary,\n}];"
+      },
+      "id": "t5-combine-media",
+      "name": "Combine Rendered Media",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5120,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "t5-rule-completed",
+                    "leftValue": "={{ $json.billing_route }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "completed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "t5-rule-failed",
+                    "leftValue": "={{ $json.billing_route }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "t5-billing-switch",
+      "name": "Route by Video Billing Status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        5376,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "video",
+        "name": "={{ $json.slug + '-remake.mp4' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "t5-upload-video",
+      "name": "Upload Remake Video to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5744,
+        -272
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "anchor_image",
+        "name": "={{ $json.slug + '-anchor.png' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "t5-upload-anchor",
+      "name": "Upload Anchor Frame to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5744,
+        -96
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t5-cond-voice-bin",
+              "leftValue": "={{ $json.voice_has_binary }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t5-check-voice-bin",
+      "name": "Check Voiceover Binary Ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5744,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "voiceover",
+        "name": "={{ $json.slug + '-voice.mp3' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "t5-upload-voice",
+      "name": "Upload Voiceover to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        6016,
+        48
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t5-native-name",
+              "name": "name",
+              "value": "native-audio-only",
+              "type": "string"
+            },
+            {
+              "id": "t5-native-link",
+              "name": "webViewLink",
+              "value": "Skipped (native video audio)",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t5-record-native",
+      "name": "Record Native Audio Track",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6016,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      },
+      "id": "t5-merge-drive",
+      "name": "Merge Drive Archive Links",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        6288,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const media = $('Combine Rendered Media').first().json;\nconst files = $input.all().map((i) => i.json || {});\n\nconst findDriveLink = (suffix, fallbackIdx) => {\n  const hit = files.find((f) => String(f.name || '').endsWith(suffix)) || files[fallbackIdx] || {};\n  return hit.webViewLink || (hit.id ? 'https://drive.google.com/file/d/' + hit.id + '/view' : '');\n};\n\nconst videoDriveUrl = findDriveLink('-remake.mp4', 0);\nconst anchorDriveUrl = findDriveLink('-anchor.png', 1);\nconst voiceDriveUrl = media.voice_has_binary ? findDriveLink('-voice.mp3', 2) : 'Skipped (native video audio)';\nconst slug = media.slug || 'remake';\n\nconst ffmpegCmd = media.voice_has_binary\n  ? `ffmpeg -i ${slug}-remake.mp4 -i ${slug}-voice.mp3 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -shortest ${slug}-final.mp4`\n  : `ffmpeg -i ${slug}-remake.mp4 -c copy ${slug}-final.mp4`;\n\nreturn [{\n  json: {\n    date: new Date().toISOString().slice(0, 10),\n    title: media.title,\n    original_topic: media.original_topic,\n    video_engine: media.video_engine,\n    aspect_ratio: media.aspect_ratio,\n    voice_engine: media.include_voiceover ? media.voice_engine : 'native-video-audio',\n    video_task_id: media.video_task_id,\n    video_drive_url: videoDriveUrl,\n    anchor_drive_url: anchorDriveUrl,\n    voice_drive_url: voiceDriveUrl,\n    usd_total: media.final_usd_total,\n    status: 'Ready to Publish',\n    hook_breakdown: media.hook_breakdown,\n    camera_grammar: media.camera_grammar,\n    hashtags: media.hashtags_text,\n    ffmpeg_mux_command: ffmpegCmd,\n  }\n}];"
+      },
+      "id": "t5-compile-delivery",
+      "name": "Compile Remake Delivery Pack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6528,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Remake_Ledger"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "t5-append-sheets",
+      "name": "Append to Remake Ledger Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        6768,
+        -96
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'Original Viral Remake Ready to Publish\\n\\n' + 'Title: ' + $('Compile Remake Delivery Pack').first().json.title + '\\n' + 'Engine: ' + $('Compile Remake Delivery Pack').first().json.video_engine + ' (' + $('Compile Remake Delivery Pack').first().json.aspect_ratio + ')\\n' + 'Voiceover: ' + $('Compile Remake Delivery Pack').first().json.voice_engine + '\\n' + 'Hashtags: ' + $('Compile Remake Delivery Pack').first().json.hashtags + '\\n\\n' + 'Video MP4: ' + $('Compile Remake Delivery Pack').first().json.video_drive_url + '\\n' + 'Anchor Keyframe: ' + $('Compile Remake Delivery Pack').first().json.anchor_drive_url + '\\n' + 'Voiceover MP3: ' + $('Compile Remake Delivery Pack').first().json.voice_drive_url + '\\n\\n' + 'Live USD Total: $' + $('Compile Remake Delivery Pack').first().json.usd_total + ' USD\\n\\n' + 'FFmpeg Mux Command:\\n' + $('Compile Remake Delivery Pack').first().json.ffmpeg_mux_command }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t5-telegram-deliver",
+      "name": "Send Telegram Delivery Card",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        7008,
+        -96
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t5-fail-state",
+              "name": "audit_state",
+              "value": "FAILED_REFUNDED",
+              "type": "string"
+            },
+            {
+              "id": "t5-fail-head",
+              "name": "alert_headline",
+              "value": "Billing-Safe Alert — Video Render Failed (Auto-Refunded)",
+              "type": "string"
+            },
+            {
+              "id": "t5-fail-task",
+              "name": "task_id",
+              "value": "={{ $json.video_task_id || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "t5-fail-idem",
+              "name": "idempotency_key",
+              "value": "={{ $json.idempotency_key }}",
+              "type": "string"
+            },
+            {
+              "id": "t5-fail-rec",
+              "name": "recovery_url",
+              "value": "={{ $json.video_recovery_url }}",
+              "type": "string"
+            },
+            {
+              "id": "t5-fail-safe",
+              "name": "safe_to_retry",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "t5-fail-note",
+              "name": "note",
+              "value": "={{ $json.guard_note + ' Auto-retry is disabled to protect billing; inspect prompt before resubmitting manually.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t5-format-failed",
+      "name": "Format Refunded Failure Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5744,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t5-unv-state",
+              "name": "audit_state",
+              "value": "MANUAL_VERIFY_REQUIRED",
+              "type": "string"
+            },
+            {
+              "id": "t5-unv-head",
+              "name": "alert_headline",
+              "value": "Billing-Safe Alert — Unverified Render (Do NOT Auto-Retry)",
+              "type": "string"
+            },
+            {
+              "id": "t5-unv-task",
+              "name": "task_id",
+              "value": "={{ $json.video_task_id || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "t5-unv-idem",
+              "name": "idempotency_key",
+              "value": "={{ $json.idempotency_key }}",
+              "type": "string"
+            },
+            {
+              "id": "t5-unv-rec",
+              "name": "recovery_url",
+              "value": "={{ $json.video_recovery_url }}",
+              "type": "string"
+            },
+            {
+              "id": "t5-unv-safe",
+              "name": "safe_to_retry",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "t5-unv-note",
+              "name": "note",
+              "value": "={{ $json.guard_note + ' NEVER blindly resubmit a billable POST. Use Video: Get Task or inspect GET recovery_url first.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t5-format-unverified",
+      "name": "Format Unverified Recovery Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5744,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ $json.alert_headline + '\\n\\n' + 'Audit State: ' + $json.audit_state + '\\n' + 'Task ID: ' + $json.task_id + '\\n' + 'Idempotency Key: ' + $json.idempotency_key + '\\n' + 'Recovery GET URL: ' + $json.recovery_url + '\\n' + 'Safe to Retry: ' + String($json.safe_to_retry) + '\\n\\n' + 'Action: ' + $json.note }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t5-telegram-alert",
+      "name": "Send Telegram Billing Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        6176,
+        592
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Viral Remake Brief Form": {
+      "main": [
+        [
+          {
+            "node": "Set Workspace Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Workspace Config": {
+      "main": [
+        [
+          {
+            "node": "Inspect Input Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect Input Source": {
+      "main": [
+        [
+          {
+            "node": "Validate Reference Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Reference Input": {
+      "main": [
+        [
+          {
+            "node": "Check If URL Download Needed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Invalid Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If URL Download Needed": {
+      "main": [
+        [
+          {
+            "node": "Download Reference Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Multimodal Video Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Reference Video": {
+      "main": [
+        [
+          {
+            "node": "Prepare Multimodal Video Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Multimodal Video Payload": {
+      "main": [
+        [
+          {
+            "node": "Fetch Live Video Pricing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Live Video Pricing": {
+      "main": [
+        [
+          {
+            "node": "Analyze Viral Video with Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Viral Video with Gemini": {
+      "main": [
+        [
+          {
+            "node": "Build Remake Blueprint and Cost",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Remake Blueprint and Cost": {
+      "main": [
+        [
+          {
+            "node": "Request Telegram Remake Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Telegram Remake Approval": {
+      "main": [
+        [
+          {
+            "node": "Check Creator Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Creator Approval": {
+      "main": [
+        [
+          {
+            "node": "Generate Anchor Keyframe",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check If Voiceover Enabled",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Canceled Remake Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Anchor Keyframe": {
+      "main": [
+        [
+          {
+            "node": "Render Remake Video",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Media Tracks",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Render Remake Video": {
+      "main": [
+        [
+          {
+            "node": "Merge Media Tracks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Voiceover Enabled": {
+      "main": [
+        [
+          {
+            "node": "Synthesize Remake Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Optional Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthesize Remake Voiceover": {
+      "main": [
+        [
+          {
+            "node": "Merge Media Tracks",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Skip Optional Voiceover": {
+      "main": [
+        [
+          {
+            "node": "Merge Media Tracks",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Media Tracks": {
+      "main": [
+        [
+          {
+            "node": "Combine Rendered Media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Rendered Media": {
+      "main": [
+        [
+          {
+            "node": "Route by Video Billing Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Video Billing Status": {
+      "main": [
+        [
+          {
+            "node": "Upload Remake Video to Drive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload Anchor Frame to Drive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Voiceover Binary Ready",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Refunded Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Unverified Recovery Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Remake Video to Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge Drive Archive Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Anchor Frame to Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge Drive Archive Links",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Check Voiceover Binary Ready": {
+      "main": [
+        [
+          {
+            "node": "Upload Voiceover to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Native Audio Track",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Voiceover to Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge Drive Archive Links",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Record Native Audio Track": {
+      "main": [
+        [
+          {
+            "node": "Merge Drive Archive Links",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge Drive Archive Links": {
+      "main": [
+        [
+          {
+            "node": "Compile Remake Delivery Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Remake Delivery Pack": {
+      "main": [
+        [
+          {
+            "node": "Append to Remake Ledger Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Remake Ledger Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Delivery Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Refunded Failure Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Billing Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Unverified Recovery Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Billing Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "55555555-5555-4555-8555-000000000005",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "lxmone-template-05"
+  },
+  "tags": [
+    {
+      "name": "lxmone.xyz"
+    },
+    {
+      "name": "viral-remake"
+    },
+    {
+      "name": "ai-video"
+    },
+    {
+      "name": "telegram-hitl"
+    }
+  ]
+}
