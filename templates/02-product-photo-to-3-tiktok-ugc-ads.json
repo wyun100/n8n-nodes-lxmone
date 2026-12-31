@@ -3,23 +3,23 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 1 Product Photo to 3 Vertical UGC Video Ads\n\n### How it works\n\n1. A form trigger accepts a public HTTPS product photo URL, audience, benefits, and models.\n2. The workflow validates the HTTPS URL first and fetches live USD rates on lxmone.xyz.\n3. An LLM plans three ad angles: unboxing hook, lifestyle demo, and social proof CTA.\n4. A paced loop creates a 9:16 scene per angle and animates with both product and scene anchors.\n5. Finished variants compile into a campaign pack with live USD spend; unverified jobs never auto-retry.\n\n### Setup steps\n\n- [ ] Install `n8n-nodes-lxmone` in **Settings -> Community Nodes**.\n- [ ] Add one `lxmone.xyz API` credential from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (pay-as-you-go, USDT/USDC from $2).\n- [ ] Assign that credential to the `lxmone.xyz` and ad-concept HTTP Request nodes.\n- [ ] Submit a public HTTPS photo via the Form Trigger (~$0.28 for 3 ads on `minimax-h3-8s`).\n\n### Customization\n\n- Swap `Deliver Ad Pack` for Google Drive, Slack, or Google Sheets.\n- Compare pairings in the [Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator).",
-        "width": 480,
-        "height": 896
+        "content": "## 1 Product Photo to 3 Vertical UGC Video Ads (lxmone.xyz)\n\n### How it works\n\n1. A form trigger accepts a public HTTPS product photo URL, audience, key benefits, and live image/video models.\n2. Pre-flight validation rejects non-HTTPS URLs before spending $0.00, and the verified **lxmone.xyz** node fetches live USD rates.\n3. `gpt-6.2-sol` drafts three distinct UGC angles (unboxing hook, lifestyle demo, social proof CTA) processed one at a time.\n4. Each variant edits a 9:16 scene and passes both product and scene anchors into video generation, then archives to Google Drive, logs spend in Google Sheets, and notifies Telegram.\n\n### Setup\n\n- Install verified community node **`n8n-nodes-lxmone`** (`v0.1.4`, Verified on **n8n Cloud** & self-hosted — search `lxmone.xyz` in canvas or see [n8n Community Nodes docs](https://docs.n8n.io/integrations/community-nodes/installation-and-management/)).\n- Add one `lxmone.xyz API` credential from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (USDT/USDC from $2), plus Google Drive, Google Sheets (`UGC_Ad_Ledger`), and Telegram.\n- Fill placeholder IDs in `Set Workspace Config` and submit a public HTTPS photo (~$0.28 for 3 ads on `minimax-h3-8s`).\n\n### Customization\n\n- Switch between `minimax-h3-8s`, `seedance-2.6-flash`, or `seedance2.5-720s`, and compare rates in the [AI Video API Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator).",
+        "width": 520,
+        "height": 860
       },
       "id": "efdaff55-d80a-5b9f-b7a5-f4bfa54dcbdd",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -544,
+        -620,
         -320
       ]
     },
     {
       "parameters": {
         "content": "## Collect brief and validate photo URL\n\nCollects product details and checks that the product photo URL uses public HTTPS before spending credits.",
-        "width": 688,
+        "width": 920,
         "height": 560,
         "color": 7
       },
@@ -44,7 +44,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        736,
+        960,
         -96
       ]
     },
@@ -60,7 +60,7 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1488,
+        1700,
         -96
       ]
     },
@@ -76,14 +76,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1968,
+        2180,
         -192
       ]
     },
     {
       "parameters": {
         "content": "## Verify status and record variant\n\nSeparates completed ads from unverified or failed jobs with zero automatic resubmission.",
-        "width": 480,
+        "width": 720,
         "height": 560,
         "color": 7
       },
@@ -92,14 +92,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2704,
+        2900,
         -320
       ]
     },
     {
       "parameters": {
-        "content": "## Aggregate campaign pack and spend\n\nAggregates finished ad URLs, spoken hooks, captions, and exact live USD spend for delivery.",
-        "width": 704,
+        "content": "## Archive campaign pack to Sheets and Telegram\n\nAggregates finished ad URLs, Drive links, hooks, and live USD spend, then logs Sheets and alerts Telegram.",
+        "width": 1040,
         "height": 320,
         "color": 7
       },
@@ -163,6 +163,9 @@
                     "option": "minimax-h3-8s"
                   },
                   {
+                    "option": "seedance-2.6-flash"
+                  },
+                  {
                     "option": "seedance2.5-720s"
                   }
                 ]
@@ -212,7 +215,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        320,
+        520,
         144
       ]
     },
@@ -242,7 +245,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        560,
+        740,
         384
       ]
     },
@@ -260,7 +263,7 @@
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
-        784,
+        1000,
         64
       ]
     },
@@ -282,7 +285,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1040,
+        1240,
         64
       ],
       "retryOnFail": false,
@@ -296,14 +299,14 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const form = $('Product Ad Brief Form').item.json;\nconst pricing = $('Fetch Live Video Pricing').item.json;\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nconst parsed = JSON.parse(cleaned);\nconst ads = Array.isArray(parsed.ads) ? parsed.ads.slice(0, 3) : [];\nif (ads.length === 0) throw new Error('LLM returned empty ads array');\n\nconst imageEngine = String(form['Image Engine'] || 'seedream-5.5').trim();\nconst videoEngine = String(form['Video Engine'] || 'minimax-h3-8s').trim();\nconst videoDuration = videoEngine === 'minimax-h3-8s' ? 8 : 5;\nconst matchedPrice = Array.isArray(pricing.models)\n  ? pricing.models.find((m) => m.model === videoEngine) || pricing.models[0] || null\n  : null;\nconst perClipUsd = videoEngine === 'minimax-h3-8s'\n  ? Number(matchedPrice?.per_request_usd ?? 0.0662)\n  : Number(((matchedPrice?.from_usd ?? 0.0993) * videoDuration).toFixed(4));\n\nconst enrichedAds = ads.map((ad, idx) => ({\n  variant_id: ad.variant_id || (idx + 1),\n  angle: ad.angle || ('Variant ' + (idx + 1)),\n  scene_image_prompt: ad.scene_image_prompt || '',\n  video_motion_prompt: ad.video_motion_prompt || '',\n  spoken_hook: ad.spoken_hook || '',\n  ad_copy: ad.ad_copy || '',\n  product_name: form['Product Name'],\n  product_photo_url: String(form['Product Photo URL']).trim(),\n  image_engine: imageEngine,\n  video_engine: videoEngine,\n  video_duration: videoDuration,\n  estimated_video_usd: perClipUsd,\n  estimated_image_usd: imageEngine === 'gpt-image-2.6' ? 0.0044 : 0.0264,\n  idempotency_key: 'ugc-' + $execution.id + '-v' + (ad.variant_id || (idx + 1)),\n}));\n\nreturn { json: { ads: enrichedAds } };"
+        "jsCode": "const form = $('Product Ad Brief Form').item.json;\nconst pricing = $('Fetch Live Video Pricing').item.json;\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nconst parsed = JSON.parse(cleaned);\nconst ads = Array.isArray(parsed.ads) ? parsed.ads.slice(0, 3) : [];\nif (ads.length === 0) throw new Error('LLM returned empty ads array');\n\nconst imageEngine = String(form['Image Engine'] || 'seedream-5.5').trim();\nconst videoEngine = String(form['Video Engine'] || 'minimax-h3-8s').trim();\nconst videoDuration = videoEngine === 'minimax-h3-8s' ? 8 : 5;\nconst matchedPrice = Array.isArray(pricing.models)\n  ? pricing.models.find((m) => m.model === videoEngine) || pricing.models[0] || null\n  : null;\nconst fallbackPerSec = videoEngine === 'seedance-2.6-flash' ? 0.0486 : 0.0993;\nconst perClipUsd = videoEngine === 'minimax-h3-8s'\n  ? Number(matchedPrice?.per_request_usd ?? 0.0662)\n  : Number(((matchedPrice?.from_usd ?? fallbackPerSec) * videoDuration).toFixed(4));\n\nconst enrichedAds = ads.map((ad, idx) => ({\n  variant_id: ad.variant_id || (idx + 1),\n  angle: ad.angle || ('Variant ' + (idx + 1)),\n  scene_image_prompt: ad.scene_image_prompt || '',\n  video_motion_prompt: ad.video_motion_prompt || '',\n  spoken_hook: ad.spoken_hook || '',\n  ad_copy: ad.ad_copy || '',\n  product_name: form['Product Name'],\n  product_photo_url: String(form['Product Photo URL']).trim(),\n  image_engine: imageEngine,\n  video_engine: videoEngine,\n  video_duration: videoDuration,\n  estimated_video_usd: perClipUsd,\n  estimated_image_usd: imageEngine === 'gpt-image-2.6' ? 0.0044 : 0.0264,\n  idempotency_key: 'ugc-' + $execution.id + '-v' + (ad.variant_id || (idx + 1)),\n}));\n\nreturn { json: { ads: enrichedAds } };"
       },
       "id": "t2-parse-variants",
       "name": "Parse and Enrich 3 Ad Variants",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1312,
+        1480,
         64
       ]
     },
@@ -317,7 +320,7 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        1536,
+        1740,
         64
       ]
     },
@@ -331,7 +334,7 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1792,
+        1960,
         64
       ]
     },
@@ -352,7 +355,7 @@
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
-        2016,
+        2220,
         -32
       ],
       "retryOnFail": false,
@@ -373,7 +376,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2272,
+        2460,
         -32
       ]
     },
@@ -401,7 +404,7 @@
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
-        2528,
+        2700,
         -32
       ],
       "retryOnFail": false,
@@ -441,7 +444,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2752,
+        2940,
         -32
       ]
     },
@@ -496,6 +499,12 @@
               "name": "estimated_video_usd",
               "value": "={{ $('Prepare Dual-Anchor Video Payload').item.json.estimated_video_usd }}",
               "type": "number"
+            },
+            {
+              "id": "t2-ok-drive",
+              "name": "drive_url",
+              "value": "={{ $json.webViewLink || '' }}",
+              "type": "string"
             }
           ]
         },
@@ -507,7 +516,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3040,
+        3420,
         -160
       ]
     },
@@ -555,7 +564,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        3040,
+        3200,
         80
       ]
     },
@@ -577,7 +586,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const form = $('Product Ad Brief Form').first().json;\nconst variants = Array.isArray($json.variants) ? $json.variants : [];\nconst completed = variants.filter((v) => v.audit_state === 'VERIFIED_OK');\nconst needsReview = variants.filter((v) => v.audit_state === 'MANUAL_VERIFY_REQUIRED');\nconst failed = variants.filter((v) => v.audit_state === 'FAILED_REFUNDED');\n\nconst imageSpend = variants.reduce((sum, v) => sum + Number(v.estimated_image_usd || 0), 0);\nconst videoSpend = completed.reduce((sum, v) => sum + Number(v.estimated_video_usd || 0), 0);\nconst scriptSpend = 0.0004;\nconst totalUsd = Number((imageSpend + videoSpend + scriptSpend).toFixed(4));\n\nreturn {\n  json: {\n    product_name: form['Product Name'],\n    product_photo_url: form['Product Photo URL'],\n    image_engine: form['Image Engine'],\n    video_engine: form['Video Engine'],\n    summary: {\n      total_variants: variants.length,\n      completed_count: completed.length,\n      manual_review_count: needsReview.length,\n      failed_refunded_count: failed.length,\n    },\n    completed_ads: completed.map((v) => ({\n      variant_id: v.variant_id,\n      angle: v.angle,\n      task_id: v.task_id,\n      video_url: v.video_url,\n      scene_image_url: v.scene_image_url,\n      spoken_hook: v.spoken_hook,\n      ad_copy: v.ad_copy,\n    })),\n    manual_review_queue: needsReview,\n    failed_refunded_queue: failed,\n    cost_ledger_usd: {\n      currency: 'USD',\n      script_usd: scriptSpend,\n      images_usd: Number(imageSpend.toFixed(4)),\n      videos_usd: Number(videoSpend.toFixed(4)),\n      total_estimated_usd: totalUsd,\n      avg_usd_per_completed_ad: completed.length ? Number((totalUsd / completed.length).toFixed(4)) : 0,\n      calculator_url: 'https://lxmone.xyz/tools/ai-video-api-cost-calculator',\n    },\n  }\n};"
+        "jsCode": "const form = $('Product Ad Brief Form').first().json;\nconst variants = Array.isArray($json.variants) ? $json.variants : [];\nconst completed = variants.filter((v) => v.audit_state === 'VERIFIED_OK');\nconst needsReview = variants.filter((v) => v.audit_state === 'MANUAL_VERIFY_REQUIRED');\nconst failed = variants.filter((v) => v.audit_state === 'FAILED_REFUNDED');\n\nconst imageSpend = variants.reduce((sum, v) => sum + Number(v.estimated_image_usd || 0), 0);\nconst videoSpend = completed.reduce((sum, v) => sum + Number(v.estimated_video_usd || 0), 0);\nconst scriptSpend = 0.0004;\nconst totalUsd = Number((imageSpend + videoSpend + scriptSpend).toFixed(4));\n\nreturn {\n  json: {\n    product_name: form['Product Name'],\n    product_photo_url: form['Product Photo URL'],\n    image_engine: form['Image Engine'],\n    video_engine: form['Video Engine'],\n    summary: {\n      total_variants: variants.length,\n      completed_count: completed.length,\n      manual_review_count: needsReview.length,\n      failed_refunded_count: failed.length,\n    },\n    completed_ads: completed.map((v) => ({\n      variant_id: v.variant_id,\n      angle: v.angle,\n      task_id: v.task_id,\n      video_url: v.video_url,\n      drive_url: v.drive_url || '',\n      scene_image_url: v.scene_image_url,\n      spoken_hook: v.spoken_hook,\n      ad_copy: v.ad_copy,\n    })),\n    manual_review_queue: needsReview,\n    failed_refunded_queue: failed,\n    cost_ledger_usd: {\n      currency: 'USD',\n      script_usd: scriptSpend,\n      images_usd: Number(imageSpend.toFixed(4)),\n      videos_usd: Number(videoSpend.toFixed(4)),\n      total_estimated_usd: totalUsd,\n      avg_usd_per_completed_ad: completed.length ? Number((totalUsd / completed.length).toFixed(4)) : 0,\n      calculator_url: 'https://lxmone.xyz/tools/ai-video-api-cost-calculator',\n    },\n  }\n};"
       },
       "id": "t2-compile-pack",
       "name": "Compile Ad Pack and USD Spend",
@@ -589,15 +598,141 @@
       ]
     },
     {
-      "parameters": {},
-      "id": "t2-deliver-stub",
-      "name": "Deliver Ad Pack",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t2-cfg-sheet",
+              "name": "google_sheet_id",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "t2-cfg-drive",
+              "name": "google_drive_folder_id",
+              "value": "YOUR_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "t2-cfg-tg",
+              "name": "telegram_chat_id",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "t2-workspace-config",
+      "name": "Set Workspace Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "video",
+        "name": "={{ 'ugc-v' + $('Prepare Dual-Anchor Video Payload').item.json.variant_id + '-' + ($json.task_id || 'clip') + '.mp4' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "t2-drive-upload",
+      "name": "Upload Variant MP4 to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3180,
+        -160
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "UGC_Ad_Ledger"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ new Date().toISOString().slice(0, 10) }}",
+            "product_name": "={{ $json.product_name }}",
+            "video_engine": "={{ $json.video_engine }}",
+            "completed_count": "={{ $json.summary.completed_count }}",
+            "manual_review_count": "={{ $json.summary.manual_review_count }}",
+            "usd_total": "={{ $json.cost_ledger_usd.total_estimated_usd }}",
+            "ad_urls_json": "={{ JSON.stringify($json.completed_ads.map((a) => a.drive_url || a.video_url)) }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "t2-sheets-log",
+      "name": "Log Campaign to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
       "position": [
         2336,
         416
-      ]
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'UGC Ad Pack Complete: ' + $('Compile Ad Pack and USD Spend').first().json.product_name + '\\nCompleted: ' + $('Compile Ad Pack and USD Spend').first().json.summary.completed_count + '/3 | Manual Review: ' + $('Compile Ad Pack and USD Spend').first().json.summary.manual_review_count + '\\nEst. Spend: $' + $('Compile Ad Pack and USD Spend').first().json.cost_ledger_usd.total_estimated_usd + ' USD\\nEngine: ' + $('Compile Ad Pack and USD Spend').first().json.video_engine }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t2-telegram-deliver",
+      "name": "Send Telegram Campaign Card",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2580,
+        416
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
     }
   ],
   "connections": {
@@ -605,7 +740,7 @@
       "main": [
         [
           {
-            "node": "Validate Public HTTPS Photo URL",
+            "node": "Set Workspace Config",
             "type": "main",
             "index": 0
           }
@@ -729,7 +864,7 @@
       "main": [
         [
           {
-            "node": "Record Completed UGC Variant",
+            "node": "Upload Variant MP4 to Drive",
             "type": "main",
             "index": 0
           }
@@ -780,7 +915,40 @@
       "main": [
         [
           {
-            "node": "Deliver Ad Pack",
+            "node": "Log Campaign to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Workspace Config": {
+      "main": [
+        [
+          {
+            "node": "Validate Public HTTPS Photo URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Variant MP4 to Drive": {
+      "main": [
+        [
+          {
+            "node": "Record Completed UGC Variant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Campaign to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Campaign Card",
             "type": "main",
             "index": 0
           }
@@ -795,7 +963,7 @@
     "saveManualExecutions": true,
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "22222222-2222-4222-8222-000000000002",
+  "versionId": "22222222-2222-4222-8222-000000000003",
   "meta": {
     "templateCredsSetupCompleted": false,
     "instanceId": "lxmone-template-02"

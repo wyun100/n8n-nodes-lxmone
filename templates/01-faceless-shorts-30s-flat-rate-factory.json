@@ -3,24 +3,24 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## 30s Faceless Shorts and Reels Factory\n\n### How it works\n\n1. A form trigger collects topic, visual style, aspect ratio, and model choices.\n2. The workflow fetches live USD rates from lxmone.xyz before spending credits.\n3. An LLM drafts a 30s script, visual prompts, and deterministic idempotency keys.\n4. Video, voiceover, and optional Suno music run in parallel with built-in auto-polling.\n5. Completed runs build a publish manifest and FFmpeg command; unverified jobs log safely without auto-retries.\n\n### Setup steps\n\n- [ ] Install `n8n-nodes-lxmone` in **Settings -> Community Nodes**.\n- [ ] Add one `lxmone.xyz API` credential from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (pay-as-you-go, USDT/USDC from $2).\n- [ ] Assign that credential to the `lxmone.xyz` and script HTTP Request nodes.\n- [ ] Run the Form Trigger (~$0.23 with `minimax-h3-30s` or ~$1.31 with `wan3.0-fixed`).\n\n### Customization\n\n- Swap `Deliver Shorts Package` for Google Drive, Telegram, or Slack.\n- Estimate custom runs in the [Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator).",
-        "width": 480,
-        "height": 912
+        "content": "## 30s Faceless Shorts and Reels Factory (lxmone.xyz)\n\n### How it works\n\n1. A form trigger collects your topic, visual style, aspect ratio, live video engine, optional voiceover, and optional 9:16 cover.\n2. The verified **lxmone.xyz** node fetches live USD rates before `gpt-6.2-sol` writes a 30s script and deterministic idempotency key.\n3. Video (`minimax-h3-30s` or `wan3.0-fixed`), optional `seed-tts-3.0`/`seed-audio-1.5` narration, and optional `seedream-5.5` cover run in parallel with built-in auto-polling.\n4. Completed runs upload to Google Drive, log spend in Google Sheets, and send a Telegram card with an FFmpeg mux command; unverified or failed jobs trigger a billing-safe alert with zero auto-retries.\n\n### Setup\n\n- Install verified community node **`n8n-nodes-lxmone`** (`v0.1.4`, Verified on **n8n Cloud** & self-hosted — search `lxmone.xyz` in canvas or see [n8n Community Nodes docs](https://docs.n8n.io/integrations/community-nodes/installation-and-management/)).\n- Add one `lxmone.xyz API` credential from [lxmone.xyz/pricing](https://lxmone.xyz/pricing) (USDT/USDC from $2), plus Google Drive, Google Sheets (`Shorts_Factory_Ledger`), and Telegram.\n- Fill placeholder IDs in `Set Workspace Config` and run the Form Trigger (~$0.14–$0.23 per 30s short on `minimax-h3-30s`).\n\n### Customization\n\n- Switch engines in the form or compare live rates in the [AI Video API Cost Calculator](https://lxmone.xyz/tools/ai-video-api-cost-calculator).",
+        "width": 520,
+        "height": 840
       },
       "id": "40e22178-47da-5ef9-be91-a654c6cc9891",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -544,
-        -352
+        -620,
+        -320
       ]
     },
     {
       "parameters": {
-        "content": "## Collect brief and fetch pricing\n\nCollects topic, visual style, and model choices via form, then fetches live USD rates before spending credits.",
-        "width": 448,
-        "height": 336,
+        "content": "## Collect brief and config\n\nCaptures topic, style, and live model options via form and loads Drive, Sheets, and Telegram IDs.",
+        "width": 720,
+        "height": 320,
         "color": 7
       },
       "id": "5312d191-c0f1-5ac8-95bd-1020f244b2d8",
@@ -28,15 +28,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        16,
-        -32
+        0,
+        -20
       ]
     },
     {
       "parameters": {
-        "content": "## Plan script and engine prompts\n\nGenerates narration, hooks, and model-formatted 30s prompts, then builds deterministic idempotency keys.",
-        "width": 448,
-        "height": 336,
+        "content": "## Plan 30s script and prompts\n\nDrafts narration, hooks, and model-formatted 30s prompts with a deterministic idempotency key.",
+        "width": 540,
+        "height": 320,
         "color": 7
       },
       "id": "f11168dc-a142-5cc6-901a-797b9bcd2048",
@@ -44,15 +44,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        528,
-        -32
+        780,
+        -20
       ]
     },
     {
       "parameters": {
-        "content": "## Render video and voiceover tracks\n\nRuns flat-rate 30s video auto-polling and voiceover synthesis in parallel with automatic retries disabled.",
-        "width": 240,
-        "height": 656,
+        "content": "## Render 30s video and optional voiceover\n\nRuns zero-loop verified lxmone.xyz video auto-polling and optional TTS narration in parallel with auto-retry disabled.",
+        "width": 560,
+        "height": 580,
         "color": 7
       },
       "id": "7705d317-9366-5103-933a-f4618b6cc8a8",
@@ -60,15 +60,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1216,
-        -352
+        1380,
+        -320
       ]
     },
     {
       "parameters": {
-        "content": "## Handle optional background music\n\nGenerates an instrumental Suno track when enabled, or returns a clean empty track when disabled.",
-        "width": 480,
-        "height": 496,
+        "content": "## Optional 9:16 cover thumbnail\n\nGenerates a matching vertical Seedream 5.5 cover when enabled, or returns a clean skipped placeholder.",
+        "width": 560,
+        "height": 420,
         "color": 7
       },
       "id": "770269d4-1570-5540-9856-5fd600f0be6f",
@@ -76,15 +76,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1072,
-        336
+        1380,
+        320
       ]
     },
     {
       "parameters": {
-        "content": "## Merge and verify video status\n\nCombines all three media tracks and routes completed videos separately from unverified or failed jobs.",
-        "width": 672,
-        "height": 352,
+        "content": "## Merge and verify billing safety\n\nCombines parallel media assets and routes completed renders separately from unverified or failed jobs.",
+        "width": 740,
+        "height": 340,
         "color": 7
       },
       "id": "1b42c50f-bd26-59b8-97e9-ab44a3061bb6",
@@ -92,15 +92,15 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1632,
-        -16
+        2000,
+        -20
       ]
     },
     {
       "parameters": {
-        "content": "## Deliver manifest or log incident\n\nBuilds the publish manifest, FFmpeg mux command, and USD ledger, or logs unverified jobs without auto-retrying.",
-        "width": 480,
-        "height": 608,
+        "content": "## Archive to Drive, Sheets, and Telegram\n\nUploads MP4 to Drive, records USD spend in Sheets, delivers a Telegram card, or alerts safely on incidents.",
+        "width": 1060,
+        "height": 620,
         "color": 7
       },
       "id": "0ee07979-21a1-576f-aaaa-25817293e3fb",
@@ -108,14 +108,14 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2384,
+        2800,
         -160
       ]
     },
     {
       "parameters": {
         "formTitle": "30s Faceless Shorts & Reels Factory",
-        "formDescription": "Generate a 30-second flat-rate AI video, narration voiceover, and optional instrumental BGM with one lxmone.xyz API key.",
+        "formDescription": "Generate a 30-second flat-rate AI video, optional narration voiceover, and optional 9:16 cover with one lxmone.xyz API key.",
         "formFields": {
           "values": [
             {
@@ -154,6 +154,9 @@
                   },
                   {
                     "option": "wan3.0-fixed"
+                  },
+                  {
+                    "option": "seedance-2.6-flash-t"
                   }
                 ]
               },
@@ -165,22 +168,25 @@
               "fieldOptions": {
                 "values": [
                   {
-                    "option": "gemini-3.8-flash-tts"
+                    "option": "seed-tts-3.0"
                   },
                   {
-                    "option": "seed-tts-3.0"
+                    "option": "seed-audio-1.5"
+                  },
+                  {
+                    "option": "None (Native Video Audio)"
                   }
                 ]
               },
               "requiredField": true
             },
             {
-              "fieldLabel": "Include BGM",
+              "fieldLabel": "Include 9:16 Cover",
               "fieldType": "dropdown",
               "fieldOptions": {
                 "values": [
                   {
-                    "option": "Yes - suno-v5.5 ($0.0773)"
+                    "option": "Yes - seedream-5.5 ($0.0264)"
                   },
                   {
                     "option": "No"
@@ -213,10 +219,46 @@
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
       "position": [
-        64,
-        144
+        40,
+        140
       ],
       "webhookId": "a1f4c010-1001-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t1-cfg-sheet",
+              "name": "google_sheet_id",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "t1-cfg-drive",
+              "name": "google_drive_folder_id",
+              "value": "YOUR_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "t1-cfg-tg",
+              "name": "telegram_chat_id",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "t1-workspace-config",
+      "name": "Set Workspace Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        140
+      ]
     },
     {
       "parameters": {
@@ -232,8 +274,8 @@
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
-        320,
-        144
+        520,
+        140
       ]
     },
     {
@@ -244,7 +286,7 @@
         "nodeCredentialType": "lxmoneApi",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6.2-sol',\n  temperature: 0.7,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are an expert short-form vertical video director. Return ONLY valid JSON with keys: title, hook_caption, narration_script (75-85 words paced for 28 seconds), video_prompt_h3_30s, video_prompt_wan30, bgm_prompt, hashtags (array of 5 strings). For video_prompt_h3_30s, write EXACTLY 2 visual segments separated by a standalone line containing only --- (15s + 15s), describe positive clean raw camera footage only, and never write negative phrases like no text or no subtitles.'\n    },\n    {\n      role: 'user',\n      content: 'Topic: ' + $('Brief Form Trigger').item.json['Topic'] + '\\nVisual Style: ' + $('Brief Form Trigger').item.json['Visual Style'] + '\\nAspect Ratio: ' + $('Brief Form Trigger').item.json['Aspect Ratio']\n    }\n  ]\n}) }}",
+        "jsonBody": "={{ JSON.stringify({\n  model: 'gpt-6.2-sol',\n  temperature: 0.7,\n  response_format: { type: 'json_object' },\n  messages: [\n    {\n      role: 'system',\n      content: 'You are an expert short-form vertical video director. Return ONLY valid JSON with keys: title, hook_caption, narration_script (75-85 words paced for 28 seconds), video_prompt_h3_30s, video_prompt_standard, cover_prompt (clean 9:16 editorial poster composition with zero text overlays), hashtags (array of 5 strings). For video_prompt_h3_30s, write EXACTLY 2 visual segments separated by a standalone line containing only --- (15s + 15s) describing positive raw camera footage only.'\n    },\n    {\n      role: 'user',\n      content: 'Topic: ' + $('Brief Form Trigger').first().json['Topic'] + '\\nVisual Style: ' + $('Brief Form Trigger').first().json['Visual Style'] + '\\nAspect Ratio: ' + $('Brief Form Trigger').first().json['Aspect Ratio']\n    }\n  ]\n}) }}",
         "options": {
           "timeout": 120000
         }
@@ -254,8 +296,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        576,
-        144
+        840,
+        140
       ],
       "retryOnFail": false,
       "credentials": {
@@ -268,15 +310,15 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const form = $('Brief Form Trigger').item.json;\nconst pricing = $('Fetch Live Video Pricing').item.json;\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet plan;\ntry {\n  plan = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse LLM JSON script: ' + err.message);\n}\n\nconst videoEngine = String(form['Video Engine'] || 'minimax-h3-30s').trim();\nconst voiceEngine = String(form['Voice Engine'] || 'gemini-3.8-flash-tts').trim();\nconst includeBgm = String(form['Include BGM'] || 'No').startsWith('Yes');\nconst aspectRatio = String(form['Aspect Ratio'] || '9:16').trim();\nconst activeVideoPrompt = videoEngine === 'minimax-h3-30s'\n  ? String(plan.video_prompt_h3_30s || plan.video_prompt_wan30 || '')\n  : String(plan.video_prompt_wan30 || plan.video_prompt_h3_30s || '');\n\nconst matchedPrice = Array.isArray(pricing.models)\n  ? pricing.models.find((m) => m.model === videoEngine) || pricing.models[0] || null\n  : null;\nconst videoUnitUsd = matchedPrice?.per_request_usd ?? matchedPrice?.from_usd ?? (videoEngine === 'minimax-h3-30s' ? 0.1323 : 1.2132);\n\nreturn {\n  json: {\n    topic: form['Topic'],\n    visual_style: form['Visual Style'],\n    video_engine: videoEngine,\n    voice_engine: voiceEngine,\n    voice_id: voiceEngine === 'gemini-3.8-flash-tts' ? 'Kore' : '',\n    include_bgm: includeBgm,\n    aspect_ratio: aspectRatio,\n    idempotency_key: 'shorts-' + $execution.id,\n    title: plan.title || form['Topic'],\n    hook_caption: plan.hook_caption || '',\n    narration_script: plan.narration_script || '',\n    active_video_prompt: activeVideoPrompt,\n    bgm_prompt: plan.bgm_prompt || ('30-second instrumental ' + form['Visual Style'] + ' background soundtrack'),\n    hashtags: Array.isArray(plan.hashtags) ? plan.hashtags : ['#shorts'],\n    live_video_price_usd: Number(videoUnitUsd),\n    live_video_price_summary: matchedPrice?.summary || ('$' + videoUnitUsd + ' flat'),\n  }\n};"
+        "jsCode": "const form = $('Brief Form Trigger').first().json;\nconst pricing = $('Fetch Live Video Pricing').first().json || {};\nconst rawContent = $json.choices?.[0]?.message?.content || '{}';\nconst cleaned = rawContent.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/i, '').trim();\nlet plan;\ntry {\n  plan = JSON.parse(cleaned);\n} catch (err) {\n  throw new Error('Failed to parse LLM JSON script: ' + err.message);\n}\n\nconst videoEngine = String(form['Video Engine'] || 'minimax-h3-30s').trim();\nconst voiceChoice = String(form['Voice Engine'] || 'seed-tts-3.0').trim();\nconst includeVoice = !voiceChoice.startsWith('None');\nconst includeCover = String(form['Include 9:16 Cover'] || 'No').startsWith('Yes');\nconst aspectRatio = String(form['Aspect Ratio'] || '9:16').trim();\nconst activeVideoPrompt = videoEngine === 'minimax-h3-30s'\n  ? String(plan.video_prompt_h3_30s || plan.video_prompt_standard || '')\n  : String(plan.video_prompt_standard || plan.video_prompt_h3_30s || '');\n\nconst fallbackMap = {\n  'minimax-h3-30s': 0.1323,\n  'wan3.0-fixed': 1.2132,\n  'seedance-2.6-flash-t': 0.7721,\n};\nconst matchedPrice = Array.isArray(pricing.models)\n  ? pricing.models.find((m) => m.model === videoEngine) || pricing.models[0] || null\n  : null;\nconst videoUnitUsd = matchedPrice?.per_request_usd ?? matchedPrice?.from_usd ?? fallbackMap[videoEngine] ?? 0.1323;\nconst slug = String(plan.title || form['Topic'] || 'short').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'short';\n\nreturn {\n  json: {\n    topic: form['Topic'],\n    visual_style: form['Visual Style'],\n    video_engine: videoEngine,\n    voice_engine: includeVoice ? voiceChoice : 'none',\n    include_voice: includeVoice,\n    include_cover: includeCover,\n    aspect_ratio: aspectRatio,\n    slug,\n    idempotency_key: 'shorts-' + $execution.id,\n    title: plan.title || form['Topic'],\n    hook_caption: plan.hook_caption || '',\n    narration_script: plan.narration_script || '',\n    active_video_prompt: activeVideoPrompt,\n    cover_prompt: plan.cover_prompt || ('Vertical 9:16 cinematic poster for ' + (plan.title || form['Topic'])),\n    hashtags: Array.isArray(plan.hashtags) ? plan.hashtags : ['#shorts'],\n    live_video_price_usd: Number(videoUnitUsd),\n  }\n};"
       },
       "id": "t1-parse-plan",
       "name": "Parse Script and Select Engine",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        832,
-        144
+        1100,
+        140
       ]
     },
     {
@@ -302,39 +344,8 @@
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
-        1264,
-        -96
-      ],
-      "retryOnFail": false,
-      "credentials": {
-        "lxmoneApi": {
-          "id": "LXMONE_API_CREDENTIAL",
-          "name": "lxmone.xyz API"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "resource": "audio",
-        "operation": "generateSpeech",
-        "model": "={{ $json.voice_engine }}",
-        "text": "={{ $json.narration_script }}",
-        "additionalOptions": {
-          "voiceId": "={{ $json.voice_id }}",
-          "waitForCompletion": true,
-          "pollIntervalSeconds": 5,
-          "maxWaitSeconds": 300,
-          "downloadBinary": true,
-          "binaryPropertyName": "voiceover"
-        }
-      },
-      "id": "t1-render-voice",
-      "name": "Synthesize Voiceover",
-      "type": "n8n-nodes-lxmone.lxmone",
-      "typeVersion": 1,
-      "position": [
-        1264,
-        144
+        1620,
+        -160
       ],
       "retryOnFail": false,
       "credentials": {
@@ -355,8 +366,8 @@
           },
           "conditions": [
             {
-              "id": "t1-cond-bgm",
-              "leftValue": "={{ $json.include_bgm }}",
+              "id": "t1-cond-voice",
+              "leftValue": "={{ $json.include_voice }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -369,34 +380,36 @@
         },
         "options": {}
       },
-      "id": "t1-if-bgm",
-      "name": "Check If BGM Enabled",
+      "id": "t1-if-voice",
+      "name": "Check If Voiceover Enabled",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1120,
-        576
+        1440,
+        80
       ]
     },
     {
       "parameters": {
         "resource": "audio",
-        "operation": "generateMusic",
-        "model": "suno-v5.5",
-        "prompt": "={{ $json.bgm_prompt }}",
+        "operation": "generateSpeech",
+        "model": "={{ $json.voice_engine }}",
+        "text": "={{ $json.narration_script }}",
         "additionalOptions": {
-          "instrumental": true,
-          "tags": "={{ $json.visual_style + ', cinematic instrumental, background underscore' }}",
-          "title": "={{ $json.title }}"
+          "waitForCompletion": true,
+          "pollIntervalSeconds": 5,
+          "maxWaitSeconds": 300,
+          "downloadBinary": true,
+          "binaryPropertyName": "voiceover"
         }
       },
-      "id": "t1-render-bgm",
-      "name": "Generate Instrumental BGM",
+      "id": "t1-render-voice",
+      "name": "Synthesize Voiceover",
       "type": "n8n-nodes-lxmone.lxmone",
       "typeVersion": 1,
       "position": [
-        1408,
-        496
+        1720,
+        20
       ],
       "retryOnFail": false,
       "credentials": {
@@ -411,20 +424,20 @@
         "assignments": {
           "assignments": [
             {
-              "id": "t1-skip-bgm-status",
+              "id": "t1-skip-v-st",
               "name": "status",
               "value": "skipped",
               "type": "string"
             },
             {
-              "id": "t1-skip-bgm-model",
+              "id": "t1-skip-v-m",
               "name": "model",
               "value": "none",
               "type": "string"
             },
             {
-              "id": "t1-skip-bgm-content",
-              "name": "content",
+              "id": "t1-skip-v-u",
+              "name": "audio_url",
               "value": "",
               "type": "string"
             }
@@ -433,13 +446,104 @@
         "includeOtherFields": false,
         "options": {}
       },
-      "id": "t1-skip-bgm",
-      "name": "Skip BGM Track",
+      "id": "t1-skip-voice",
+      "name": "Skip Voiceover Track",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1408,
-        672
+        1720,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t1-cond-cover",
+              "leftValue": "={{ $json.include_cover }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "t1-if-cover",
+      "name": "Check If Cover Enabled",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "generate",
+        "model": "seedream-5.5",
+        "prompt": "={{ $json.cover_prompt }}",
+        "additionalOptions": {
+          "size": "9:16",
+          "downloadBinary": false
+        }
+      },
+      "id": "t1-render-cover",
+      "name": "Generate Vertical Cover",
+      "type": "n8n-nodes-lxmone.lxmone",
+      "typeVersion": 1,
+      "position": [
+        1720,
+        420
+      ],
+      "retryOnFail": false,
+      "credentials": {
+        "lxmoneApi": {
+          "id": "LXMONE_API_CREDENTIAL",
+          "name": "lxmone.xyz API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t1-skip-c-st",
+              "name": "status",
+              "value": "skipped",
+              "type": "string"
+            },
+            {
+              "id": "t1-skip-c-u",
+              "name": "image_url",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "t1-skip-cover",
+      "name": "Skip Cover Thumbnail",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1720,
+        580
       ]
     },
     {
@@ -448,26 +552,26 @@
         "numberInputs": 3
       },
       "id": "t1-merge-assets",
-      "name": "Merge Video Voice and BGM",
+      "name": "Merge Video Voice and Cover",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        1680,
-        144
+        2060,
+        140
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const plan = $('Parse Script and Select Engine').first().json;\nconst allItems = $input.all();\n\nlet videoItem = null;\nlet voiceItem = null;\nlet bgmItem = null;\nconst combinedBinary = {};\n\nfor (const item of allItems) {\n  const j = item.json || {};\n  if (item.binary?.video) combinedBinary.video = item.binary.video;\n  if (item.binary?.voiceover) combinedBinary.voiceover = item.binary.voiceover;\n  if (j.model === plan.video_engine || j.video_url !== undefined || j.download_endpoint !== undefined) {\n    videoItem = j;\n  } else if (j.model === plan.voice_engine || j.output_mime_type === 'audio/wav' || j.audio_url !== undefined) {\n    voiceItem = j;\n  } else {\n    bgmItem = j;\n  }\n}\n\nreturn [{\n  json: {\n    ...plan,\n    video_status: videoItem?.status || 'unknown',\n    video_task_id: videoItem?.task_id || '',\n    video_url: videoItem?.video_url || '',\n    video_download_endpoint: videoItem?.download_endpoint || '',\n    video_polls: videoItem?.polls ?? 0,\n    video_safe_to_retry: Boolean(videoItem?.safe_to_retry),\n    video_needs_manual_review: Boolean(videoItem?.needs_manual_review),\n    video_note: videoItem?.note || '',\n    voice_status: voiceItem?.status || 'unknown',\n    voice_output_mime: voiceItem?.output_mime_type || (plan.voice_engine === 'gemini-3.8-flash-tts' ? 'audio/wav' : 'audio/mpeg'),\n    voice_audio_url: voiceItem?.audio_url || '',\n    bgm_status: bgmItem?.status || 'skipped',\n    bgm_content: bgmItem?.content || '',\n  },\n  binary: combinedBinary,\n}];"
+        "jsCode": "const plan = $('Parse Script and Select Engine').first().json;\nconst allItems = $input.all();\n\nlet videoItem = null;\nlet voiceItem = null;\nlet coverItem = null;\nconst combinedBinary = {};\n\nfor (const item of allItems) {\n  const j = item.json || {};\n  if (item.binary?.video) combinedBinary.video = item.binary.video;\n  if (item.binary?.voiceover) combinedBinary.voiceover = item.binary.voiceover;\n  if (j.model === plan.video_engine || j.video_url !== undefined || j.download_endpoint !== undefined) {\n    videoItem = j;\n  } else if (j.image_url !== undefined || j.model === 'seedream-5.5') {\n    coverItem = j;\n  } else {\n    voiceItem = j;\n  }\n}\n\nreturn [{\n  json: {\n    ...plan,\n    video_status: videoItem?.status || 'unknown',\n    video_task_id: videoItem?.task_id || '',\n    video_url: videoItem?.video_url || '',\n    video_download_endpoint: videoItem?.download_endpoint || '',\n    video_safe_to_retry: Boolean(videoItem?.safe_to_retry),\n    voice_status: voiceItem?.status || 'skipped',\n    voice_audio_url: voiceItem?.audio_url || '',\n    cover_status: coverItem?.status || 'skipped',\n    cover_image_url: coverItem?.image_url || '',\n  },\n  binary: combinedBinary,\n}];"
       },
       "id": "t1-combine-outputs",
       "name": "Combine Parallel Assets",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1920,
-        144
+        2300,
+        140
       ]
     },
     {
@@ -499,34 +603,126 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2160,
-        144
+        2540,
+        140
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const j = $json;\nconst videoUsd = Number(j.live_video_price_usd || (j.video_engine === 'minimax-h3-30s' ? 0.1323 : 1.2132));\nconst voiceUsd = j.voice_engine === 'gemini-3.8-flash-tts' ? 0.0221 : Number((Math.ceil((j.narration_script || '').length / 1000) * 0.0662).toFixed(4));\nconst bgmUsd = j.include_bgm && j.bgm_status === 'completed' ? 0.0773 : 0;\nconst scriptUsd = 0.0005;\nconst totalUsd = Number((videoUsd + voiceUsd + bgmUsd + scriptUsd).toFixed(4));\nconst voiceExt = j.voice_output_mime === 'audio/wav' ? 'wav' : 'mp3';\n\nconst ffmpegCmd = j.include_bgm && j.bgm_status === 'completed'\n  ? `ffmpeg -i video.mp4 -i voiceover.${voiceExt} -i bgm.mp3 -filter_complex \"[1:a]volume=1.0[vo];[2:a]volume=0.22[bg];[vo][bg]amix=inputs=2:duration=shortest[aout]\" -map 0:v -map \"[aout]\" -c:v copy -c:a aac -shortest final_short.mp4`\n  : `ffmpeg -i video.mp4 -i voiceover.${voiceExt} -map 0:v -map 1:a -c:v copy -c:a aac -shortest final_short.mp4`;\n\nreturn {\n  json: {\n    audit_state: 'VERIFIED_OK',\n    title: j.title,\n    hook_caption: j.hook_caption,\n    hashtags: j.hashtags,\n    aspect_ratio: j.aspect_ratio,\n    assets: {\n      video_task_id: j.video_task_id,\n      video_url: j.video_url,\n      video_download_endpoint: j.video_download_endpoint,\n      voice_output_mime: j.voice_output_mime,\n      voice_audio_url: j.voice_audio_url,\n      bgm_status: j.bgm_status,\n      bgm_content: j.bgm_content,\n    },\n    cost_ledger_usd: {\n      currency: 'USD',\n      script_gpt_6_2_sol: scriptUsd,\n      video_model: j.video_engine,\n      video_usd: videoUsd,\n      voice_model: j.voice_engine,\n      voice_usd: voiceUsd,\n      bgm_usd: bgmUsd,\n      total_estimated_usd: totalUsd,\n      calculator_url: 'https://lxmone.xyz/tools/ai-video-api-cost-calculator',\n    },\n    ffmpeg_mux_command: ffmpegCmd,\n  },\n  binary: $binary,\n};"
+        "jsCode": "const j = $json;\nconst videoUsd = Number(j.live_video_price_usd || 0.1323);\nlet voiceUsd = 0;\nif (j.include_voice && j.voice_status === 'completed') {\n  voiceUsd = j.voice_engine === 'seed-audio-1.5'\n    ? Number((30 * 0.0066).toFixed(4))\n    : Number((Math.max(1, Math.ceil((j.narration_script || '').length / 1000)) * 0.0662).toFixed(4));\n}\nconst coverUsd = j.include_cover && j.cover_image_url ? 0.0264 : 0;\nconst scriptUsd = 0.0005;\nconst totalUsd = Number((videoUsd + voiceUsd + coverUsd + scriptUsd).toFixed(4));\nconst ffmpegCmd = j.voice_audio_url\n  ? `ffmpeg -i ${j.slug}.mp4 -i ${j.slug}-voice.mp3 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -shortest ${j.slug}-final.mp4`\n  : `# Native audio already embedded in ${j.slug}.mp4`;\n\nreturn {\n  json: {\n    date: new Date().toISOString().slice(0, 10),\n    audit_state: 'VERIFIED_OK',\n    slug: j.slug,\n    title: j.title,\n    hook_caption: j.hook_caption,\n    hashtags: Array.isArray(j.hashtags) ? j.hashtags.join(' ') : '#shorts',\n    video_model: j.video_engine,\n    video_task_id: j.video_task_id,\n    video_url: j.video_url,\n    voice_audio_url: j.voice_audio_url,\n    cover_image_url: j.cover_image_url,\n    usd_total: totalUsd,\n    ffmpeg_mux_command: ffmpegCmd,\n  },\n  binary: $binary,\n};"
       },
       "id": "t1-manifest",
       "name": "Build Publish Manifest and Ledger",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2432,
-        16
+        2860,
+        0
       ]
     },
     {
-      "parameters": {},
-      "id": "t1-deliver-stub",
-      "name": "Deliver Shorts Package",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "inputDataFieldName": "video",
+        "name": "={{ $json.slug + '.mp4' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_drive_folder_id }}"
+        },
+        "options": {}
+      },
+      "id": "t1-drive-upload",
+      "name": "Upload Short MP4 to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
       "position": [
-        2720,
-        16
-      ]
+        3100,
+        0
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GOOGLE_DRIVE_CRED",
+          "name": "Google Drive Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set Workspace Config').first().json.google_sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Shorts_Factory_Ledger"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $('Build Publish Manifest and Ledger').first().json.date }}",
+            "title": "={{ $('Build Publish Manifest and Ledger').first().json.title }}",
+            "video_model": "={{ $('Build Publish Manifest and Ledger').first().json.video_model }}",
+            "video_task_id": "={{ $('Build Publish Manifest and Ledger').first().json.video_task_id }}",
+            "drive_url": "={{ $json.webViewLink || '' }}",
+            "voice_url": "={{ $('Build Publish Manifest and Ledger').first().json.voice_audio_url }}",
+            "cover_url": "={{ $('Build Publish Manifest and Ledger').first().json.cover_image_url }}",
+            "usd_total": "={{ $('Build Publish Manifest and Ledger').first().json.usd_total }}",
+            "status": "Ready to Publish"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "t1-sheets-log",
+      "name": "Log Short to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3340,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CRED",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ '30s Faceless Short Ready\\n\\nTitle: ' + $('Build Publish Manifest and Ledger').first().json.title + '\\nHook: ' + $('Build Publish Manifest and Ledger').first().json.hook_caption + '\\nModel: ' + $('Build Publish Manifest and Ledger').first().json.video_model + ' | Est. Spend: $' + $('Build Publish Manifest and Ledger').first().json.usd_total + '\\nDrive MP4: ' + ($('Upload Short MP4 to Drive').first().json.webViewLink || $('Build Publish Manifest and Ledger').first().json.video_url) + '\\nFFmpeg: ' + $('Build Publish Manifest and Ledger').first().json.ffmpeg_mux_command }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t1-telegram-deliver",
+      "name": "Send Telegram Delivery Card",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3580,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
     },
     {
       "parameters": {
@@ -557,21 +753,9 @@
               "type": "string"
             },
             {
-              "id": "t1-inc-safe",
-              "name": "safe_to_retry",
-              "value": "={{ $json.video_safe_to_retry }}",
-              "type": "boolean"
-            },
-            {
               "id": "t1-inc-recovery",
               "name": "recovery_get_url",
               "value": "={{ 'https://lxmone.xyz/v1/videos/' + $json.video_task_id }}",
-              "type": "string"
-            },
-            {
-              "id": "t1-inc-warning",
-              "name": "action_required",
-              "value": "Do NOT blindly re-submit a billable video job. Use Video: Get Task with this task_id or inspect GET /v1/videos/{task_id} first.",
               "type": "string"
             }
           ]
@@ -584,13 +768,48 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2432,
-        288
+        2860,
+        280
       ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Set Workspace Config').first().json.telegram_chat_id }}",
+        "text": "={{ 'Billing-Safe Video Alert (' + $json.audit_state + ')\\nTask ID: ' + $json.task_id + '\\nRecovery URL: ' + $json.recovery_get_url + '\\nDo NOT blindly resubmit before inspecting status.' }}",
+        "additionalFields": {
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "t1-telegram-alert",
+      "name": "Send Billing Safety Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3160,
+        280
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_BOT_CRED",
+          "name": "Telegram Bot API"
+        }
+      }
     }
   ],
   "connections": {
     "Brief Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Workspace Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Workspace Config": {
       "main": [
         [
           {
@@ -632,12 +851,12 @@
             "index": 0
           },
           {
-            "node": "Synthesize Voiceover",
+            "node": "Check If Voiceover Enabled",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Check If BGM Enabled",
+            "node": "Check If Cover Enabled",
             "type": "main",
             "index": 0
           }
@@ -648,7 +867,25 @@
       "main": [
         [
           {
-            "node": "Merge Video Voice and BGM",
+            "node": "Merge Video Voice and Cover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Voiceover Enabled": {
+      "main": [
+        [
+          {
+            "node": "Synthesize Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip Voiceover Track",
             "type": "main",
             "index": 0
           }
@@ -659,54 +896,65 @@
       "main": [
         [
           {
-            "node": "Merge Video Voice and BGM",
+            "node": "Merge Video Voice and Cover",
             "type": "main",
             "index": 1
           }
         ]
       ]
     },
-    "Check If BGM Enabled": {
+    "Skip Voiceover Track": {
       "main": [
         [
           {
-            "node": "Generate Instrumental BGM",
+            "node": "Merge Video Voice and Cover",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Check If Cover Enabled": {
+      "main": [
+        [
+          {
+            "node": "Generate Vertical Cover",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Skip BGM Track",
+            "node": "Skip Cover Thumbnail",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Generate Instrumental BGM": {
+    "Generate Vertical Cover": {
       "main": [
         [
           {
-            "node": "Merge Video Voice and BGM",
+            "node": "Merge Video Voice and Cover",
             "type": "main",
             "index": 2
           }
         ]
       ]
     },
-    "Skip BGM Track": {
+    "Skip Cover Thumbnail": {
       "main": [
         [
           {
-            "node": "Merge Video Voice and BGM",
+            "node": "Merge Video Voice and Cover",
             "type": "main",
             "index": 2
           }
         ]
       ]
     },
-    "Merge Video Voice and BGM": {
+    "Merge Video Voice and Cover": {
       "main": [
         [
           {
@@ -750,7 +998,40 @@
       "main": [
         [
           {
-            "node": "Deliver Shorts Package",
+            "node": "Upload Short MP4 to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Short MP4 to Drive": {
+      "main": [
+        [
+          {
+            "node": "Log Short to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Short to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Delivery Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Unverified or Failed Video": {
+      "main": [
+        [
+          {
+            "node": "Send Billing Safety Alert",
             "type": "main",
             "index": 0
           }
@@ -765,7 +1046,7 @@
     "saveManualExecutions": true,
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "11111111-1111-4111-8111-000000000001",
+  "versionId": "11111111-1111-4111-8111-000000000002",
   "meta": {
     "templateCredsSetupCompleted": false,
     "instanceId": "lxmone-template-01"
